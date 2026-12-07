@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Stage, Layer, Image as KonvaImage } from "react-konva";
-import type Konva from "konva";
+import Konva from "konva";
 
 const STAGE_WIDTH = 800;
 const STAGE_HEIGHT = 600;
@@ -12,7 +12,10 @@ export default function PhotoCanvas() {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [rotation, setRotation] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [brightness, setBrightness] = useState(0);
+  const [contrast, setContrast] = useState(0);
   const stageRef = useRef<Konva.Stage>(null);
+  const imageRef = useRef<Konva.Image>(null);
 
   useEffect(() => {
     if (!url) {
@@ -27,6 +30,15 @@ export default function PhotoCanvas() {
     };
   }, [url]);
 
+  useEffect(() => {
+    const node = imageRef.current;
+    if (!node || !img) {
+      return;
+    }
+    node.cache();
+    node.getLayer()?.batchDraw();
+  }, [img, rotation, flipped, brightness, contrast]);
+
   function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file || !file.type.startsWith("image/")) {
@@ -34,6 +46,8 @@ export default function PhotoCanvas() {
     }
     setRotation(0);
     setFlipped(false);
+    setBrightness(0);
+    setContrast(0);
     setUrl(URL.createObjectURL(file));
   }
 
@@ -77,6 +91,8 @@ export default function PhotoCanvas() {
     y = STAGE_HEIGHT / 2;
   }
 
+  const filters = [Konva.Filters.Brightness, Konva.Filters.Contrast];
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
@@ -114,11 +130,40 @@ export default function PhotoCanvas() {
           Download PNG
         </button>
       </div>
+
+      <div className="flex flex-wrap gap-6">
+        <label className="flex items-center gap-2">
+          Brightness
+          <input
+            type="range"
+            min={-1}
+            max={1}
+            step={0.05}
+            value={brightness}
+            disabled={!img}
+            onChange={(e) => setBrightness(Number(e.target.value))}
+          />
+        </label>
+        <label className="flex items-center gap-2">
+          Contrast
+          <input
+            type="range"
+            min={-100}
+            max={100}
+            step={1}
+            value={contrast}
+            disabled={!img}
+            onChange={(e) => setContrast(Number(e.target.value))}
+          />
+        </label>
+      </div>
+
       <div className="inline-block border bg-gray-100">
         <Stage ref={stageRef} width={STAGE_WIDTH} height={STAGE_HEIGHT}>
           <Layer>
             {img && (
               <KonvaImage
+                ref={imageRef}
                 image={img}
                 x={x}
                 y={y}
@@ -128,6 +173,9 @@ export default function PhotoCanvas() {
                 offsetY={height / 2}
                 rotation={rotation}
                 scaleX={flipped ? -1 : 1}
+                filters={filters}
+                brightness={brightness}
+                contrast={contrast}
               />
             )}
           </Layer>
