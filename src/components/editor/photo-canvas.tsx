@@ -10,6 +10,8 @@ const STAGE_HEIGHT = 600;
 export default function PhotoCanvas() {
   const [url, setUrl] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [rotation, setRotation] = useState(0);
+  const [flipped, setFlipped] = useState(false);
   const stageRef = useRef<Konva.Stage>(null);
 
   useEffect(() => {
@@ -30,7 +32,21 @@ export default function PhotoCanvas() {
     if (!file || !file.type.startsWith("image/")) {
       return;
     }
+    setRotation(0);
+    setFlipped(false);
     setUrl(URL.createObjectURL(file));
+  }
+
+  function rotateLeft() {
+    setRotation((r) => (r + 270) % 360);
+  }
+
+  function rotateRight() {
+    setRotation((r) => (r + 90) % 360);
+  }
+
+  function flipHorizontal() {
+    setFlipped((f) => !f);
   }
 
   function downloadPng() {
@@ -51,17 +67,44 @@ export default function PhotoCanvas() {
   let y = 0;
 
   if (img) {
-    const scale = Math.min(STAGE_WIDTH / img.width, STAGE_HEIGHT / img.height);
+    const swapped = rotation === 90 || rotation === 270;
+    const imgW = swapped ? img.height : img.width;
+    const imgH = swapped ? img.width : img.height;
+    const scale = Math.min(STAGE_WIDTH / imgW, STAGE_HEIGHT / imgH);
     width = img.width * scale;
     height = img.height * scale;
-    x = (STAGE_WIDTH - width) / 2;
-    y = (STAGE_HEIGHT - height) / 2;
+    x = STAGE_WIDTH / 2;
+    y = STAGE_HEIGHT / 2;
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <input type="file" accept="image/*" onChange={handleFile} />
+        <button
+          type="button"
+          onClick={rotateLeft}
+          disabled={!img}
+          className="rounded border px-4 py-2 disabled:opacity-40"
+        >
+          Rotate left
+        </button>
+        <button
+          type="button"
+          onClick={rotateRight}
+          disabled={!img}
+          className="rounded border px-4 py-2 disabled:opacity-40"
+        >
+          Rotate right
+        </button>
+        <button
+          type="button"
+          onClick={flipHorizontal}
+          disabled={!img}
+          className="rounded border px-4 py-2 disabled:opacity-40"
+        >
+          Flip
+        </button>
         <button
           type="button"
           onClick={downloadPng}
@@ -81,6 +124,10 @@ export default function PhotoCanvas() {
                 y={y}
                 width={width}
                 height={height}
+                offsetX={width / 2}
+                offsetY={height / 2}
+                rotation={rotation}
+                scaleX={flipped ? -1 : 1}
               />
             )}
           </Layer>
