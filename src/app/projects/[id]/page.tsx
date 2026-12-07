@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import ConfirmDeleteButton from "@/components/confirm-delete-button";
 
 async function renameProject(formData: FormData) {
   "use server";
@@ -140,9 +141,7 @@ async function ProjectDetails({ id }: { id: string }) {
 
       <form action={deleteProject} className="mt-10">
         <input type="hidden" name="id" value={project.id} />
-        <button type="submit" className="rounded border border-red-600 px-4 py-2 text-red-600">
-          Delete project
-        </button>
+        <ConfirmDeleteButton />
       </form>
     </>
   );
