@@ -3,17 +3,29 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Stage, Layer, Image as KonvaImage } from "react-konva";
 import Konva from "konva";
+import {
+  uploadProjectPhoto,
+  saveEditorSettings,
+} from "@/lib/storage/project-photos";
 
 const STAGE_WIDTH = 800;
 const STAGE_HEIGHT = 600;
 
-export default function PhotoCanvas() {
+type PhotoCanvasProps = {
+  userId?: string;
+  projectId?: string;
+};
+
+export default function PhotoCanvas({ userId, projectId }: PhotoCanvasProps) {
   const [url, setUrl] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [rotation, setRotation] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [brightness, setBrightness] = useState(0);
   const [contrast, setContrast] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
   const stageRef = useRef<Konva.Stage>(null);
   const imageRef = useRef<Konva.Image>(null);
 
@@ -40,15 +52,17 @@ export default function PhotoCanvas() {
   }, [img, rotation, flipped, brightness, contrast]);
 
   function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) {
+    const picked = event.target.files?.[0];
+    if (!picked || !picked.type.startsWith("image/")) {
       return;
     }
     setRotation(0);
     setFlipped(false);
     setBrightness(0);
     setContrast(0);
-    setUrl(URL.createObjectURL(file));
+    setMessage(null);
+    setFile(picked);
+    setUrl(URL.createObjectURL(picked));
   }
 
   function rotateLeft() {
@@ -73,6 +87,31 @@ export default function PhotoCanvas() {
     link.href = dataUrl;
     link.download = "photoflow-edit.png";
     link.click();
+  }
+
+  async function saveToProject() {
+    const stage = stageRef.current;
+    if (!stage || !file || !userId || !projectId) {
+      return;
+    }
+    setSaving(true);
+    setMessage(null);
+    try {
+      const blob = await stage.toBlob({ pixelRatio: 1, mimeType: "image/png" });
+      const edited = new File([blob], "edit.png", { type: "image/png" });
+      const photoPath = await uploadProjectPhoto(userId, projectId, edited);
+      await saveEditorSettings(
+        projectId,
+        { rotation, flipped, brightness, contrast },
+        photoPath
+      );
+      setMessage("Saved to project.");
+    } catch (error) {
+      console.error(error);
+      setMessage("Save failed. Check the terminal for details.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   let width = 0;
@@ -129,7 +168,19 @@ export default function PhotoCanvas() {
         >
           Download PNG
         </button>
+        {userId && projectId && (
+          <button
+            type="button"
+            onClick={saveToProject}
+            disabled={!img || saving}
+            className="rounded border px-4 py-2 disabled:opacity-40"
+          >
+            {saving ? "Saving..." : "Save to project"}
+          </button>
+        )}
       </div>
+
+      {message && <p className="text-sm">{message}</p>}
 
       <div className="flex flex-wrap gap-6">
         <label className="flex items-center gap-2">
