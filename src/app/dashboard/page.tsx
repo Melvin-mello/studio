@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import DashboardShell from "@/components/dashboard/dashboard-shell";
 
 async function DashboardContent() {
   const supabase = await createClient();
@@ -12,39 +13,47 @@ async function DashboardContent() {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan, credits")
-    .eq("id", user.id)
-    .single();
+  const [{ data: profile }, { data: recentProjects, count: projectCount }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("plan, credits")
+        .eq("id", user.id)
+        .single(),
+      supabase
+        .from("projects")
+        .select("id, name, updated_at")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false })
+        .limit(6),
+    ]);
 
-  const { count: projectCount } = await supabase
-    .from("projects")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id);
+  const email = user.email ?? "";
+  const rawPrefix = email.split("@")[0] || "melvin";
+  const displayName = rawPrefix.replace(/[0-9._-]+$/g, "") || "melvin";
 
   return (
-    <>
-      <p className="mt-4">Signed in as {user.email}</p>
-      <p className="mt-2">Plan: {profile?.plan ?? "free"}</p>
-      <p className="mt-2">Credits: {profile?.credits ?? 0}</p>
-      <p className="mt-2">Projects: {projectCount ?? 0}</p>
-      <form action="/logout" method="post" className="mt-6">
-        <button type="submit" className="rounded bg-black px-4 py-2 text-white">
-          Sign out
-        </button>
-      </form>
-    </>
+    <DashboardShell
+      displayName={displayName}
+      email={email}
+      plan={profile?.plan ?? "free"}
+      credits={profile?.credits ?? 20}
+      projectCount={projectCount ?? 0}
+      recentProjects={recentProjects ?? []}
+    />
   );
 }
 
 export default function DashboardPage() {
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <Suspense fallback={<p className="mt-4">Loading your account...</p>}>
-        <DashboardContent />
-      </Suspense>
-    </main>
+    <Suspense
+      fallback={
+        <div className="p-8 text-sm text-neutral-500">
+          Loading your dashboard...
+        </div>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
   );
 }

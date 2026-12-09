@@ -3,10 +3,24 @@ import { createClient } from "@/lib/supabase/client";
 const BUCKET = "project-photos";
 
 export type EditorSettings = {
+  ratioId: string;
+  borderColor: string;
+  borderSize: number;
+  cornerRadius: number;
   rotation: number;
-  flipped: boolean;
-  brightness: number;
+  flipX: boolean;
+  flipY: boolean;
   contrast: number;
+  saturation: number;
+  hue: number;
+  selectedFilter: string;
+  caption: string;
+  captionColor: string;
+  captionFontId: string;
+  captionSizeDelta: number;
+  activeBadge: string | null;
+  badgeBg: string;
+  badgeScaleDelta: number;
 };
 
 export async function uploadProjectPhoto(
