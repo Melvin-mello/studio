@@ -37,18 +37,32 @@ async function ProjectList() {
     .order("updated_at", { ascending: false });
 
   if (!projects || projects.length === 0) {
-    return <p className="mt-4">You have no projects yet.</p>;
+    return (
+      <div className="mt-5 rounded-2xl border border-dashed border-neutral-200 bg-neutral-50/70 p-6 text-center">
+        <p className="text-sm font-medium text-neutral-700">
+          You have no projects yet.
+        </p>
+        <p className="mt-1 text-xs text-neutral-500">
+          Create your first project above to start organizing sessions.
+        </p>
+      </div>
+    );
   }
 
   return (
-    <ul className="mt-4 space-y-2">
+    <ul className="mt-5 space-y-2.5">
       {projects.map((project) => (
         <li key={project.id}>
           <Link
             href={`/projects/${project.id}`}
-            className="block rounded border p-3 hover:bg-gray-100"
+            className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200/90 bg-white px-4 py-3.5 transition hover:border-neutral-300 hover:bg-neutral-50/70"
           >
-            {project.name}
+            <span className="truncate text-sm font-medium text-neutral-900">
+              {project.name}
+            </span>
+            <span className="shrink-0 text-xs text-neutral-500">
+              {new Date(project.updated_at).toLocaleDateString()}
+            </span>
           </Link>
         </li>
       ))}
@@ -58,26 +72,59 @@ async function ProjectList() {
 
 export default function ProjectsPage() {
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="text-2xl font-bold">Your projects</h1>
-      <Link href="/dashboard" className="mt-2 inline-block underline">
-        Back to dashboard
-      </Link>
+    <div className="min-h-dvh bg-neutral-50/70 text-neutral-900">
+      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.04)] sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl">
+                Your projects
+              </h1>
+              <p className="mt-1 text-xs text-neutral-500">
+                Manage saved workspaces and open project notes.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/dashboard"
+                className="rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50"
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/editor"
+                className="rounded-full bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-neutral-800"
+              >
+                Editor
+              </Link>
+            </div>
+          </div>
 
-      <form action={createProject} className="mt-6 flex gap-2">
-        <input
-          name="name"
-          placeholder="Project name"
-          className="flex-1 rounded border px-3 py-2"
-        />
-        <button type="submit" className="rounded bg-black px-4 py-2 text-white">
-          Create project
-        </button>
-      </form>
+          <form action={createProject} className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+            <input
+              name="name"
+              placeholder="Project name"
+              className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+            >
+              Create project
+            </button>
+          </form>
 
-      <Suspense fallback={<p className="mt-4">Loading projects...</p>}>
-        <ProjectList />
-      </Suspense>
-    </main>
+          <Suspense
+            fallback={
+              <p className="mt-5 text-xs text-neutral-500">
+                Loading projects...
+              </p>
+            }
+          >
+            <ProjectList />
+          </Suspense>
+        </div>
+      </main>
+    </div>
   );
 }

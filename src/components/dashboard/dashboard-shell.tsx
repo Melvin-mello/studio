@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+
+const PhotoCanvas = dynamic(
+  () => import("@/components/editor/photo-canvas"),
+  { ssr: false }
+);
 
 export type DashboardProjectItem = {
   id: string;
@@ -41,6 +47,7 @@ export default function DashboardShell({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [greeting, setGreeting] = useState("Good morning");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -48,6 +55,7 @@ export default function DashboardShell({
   const [profileOpen, setProfileOpen] = useState(false);
   const [language, setLanguage] = useState<"English" | "Swahili">("English");
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [activeView, setActiveView] = useState<"home" | "editor">("home");
 
   const shortHandle =
     email.length > 16 ? `${email.slice(0, 14)}...` : email || displayName;
@@ -133,8 +141,10 @@ export default function DashboardShell({
   return (
     <div className="min-h-screen bg-white text-neutral-900">
       <div className="mx-auto flex min-h-screen max-w-[1600px] items-start gap-6 p-3 sm:p-4">
-        {/* Left Floating Sidebar with independent scrollable panel */}
-        <aside className="sticky top-3 flex h-[calc(100vh-1.5rem)] w-60 shrink-0 flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200/90 bg-white p-4 shadow-[0_2px_16px_rgba(0,0,0,0.04)] sm:top-4 sm:h-[calc(100vh-2rem)]">
+        {sidebarOpen ? (
+        <>
+        <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-black/25 lg:hidden" />
+        <aside className="fixed inset-y-3 left-3 z-50 flex h-[calc(100vh-1.5rem)] w-60 shrink-0 flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200/90 bg-white p-4 shadow-[0_2px_16px_rgba(0,0,0,0.04)] lg:static lg:z-auto lg:top-4 lg:h-[calc(100vh-2rem)]">
           {/* Top Fixed Controls */}
           <div className="shrink-0">
             <div className="mb-4 flex items-center justify-between px-1">
@@ -146,13 +156,9 @@ export default function DashboardShell({
               </Link>
               <button
                 type="button"
-                onClick={() =>
-                  setStatusNotice(
-                    `You have ${projectCount} project${projectCount === 1 ? "" : "s"} and ${credits} credits available.`
-                  )
-                }
-                title="Sidebar layout"
-                aria-label="Sidebar layout"
+                onClick={() => setSidebarOpen(false)}
+                title="Close sidebar"
+                aria-label="Close sidebar"
                 className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
               >
                 <svg
@@ -212,9 +218,14 @@ export default function DashboardShell({
           {/* Independently Scrollable Navigation Panel */}
           <div className="my-1 min-h-0 flex-1 overflow-y-auto pr-1">
             <nav aria-label="Primary" className="space-y-0.5">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-3 rounded-xl bg-neutral-100 px-3 py-2.5 text-sm font-medium text-neutral-950"
+              <button
+                type="button"
+                onClick={() => setActiveView("home")}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
+                  activeView === "home"
+                    ? "bg-neutral-100 font-medium text-neutral-950"
+                    : "text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900"
+                }`}
               >
                 <svg
                   width="17"
@@ -230,7 +241,7 @@ export default function DashboardShell({
                   <path d="M5 9.5V20h14V9.5" />
                 </svg>
                 <span>Home</span>
-              </Link>
+              </button>
 
               <Link
                 href="/projects"
@@ -276,9 +287,14 @@ export default function DashboardShell({
                 <span>Assistant</span>
               </button>
 
-              <Link
-                href="/editor"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
+              <button
+                type="button"
+                onClick={() => setActiveView("editor")}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
+                  activeView === "editor"
+                    ? "bg-neutral-100 font-medium text-neutral-950"
+                    : "text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900"
+                }`}
               >
                 <svg
                   width="17"
@@ -294,7 +310,7 @@ export default function DashboardShell({
                   <path d="M18 22V8a2 2 0 0 0-2-2H2" />
                 </svg>
                 <span>Editor</span>
-              </Link>
+              </button>
 
               <button
                 type="button"
@@ -493,9 +509,25 @@ export default function DashboardShell({
             </div>
           </div>
         </aside>
+        </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            title="Open sidebar"
+            aria-label="Open sidebar"
+            className="fixed left-3 top-3 z-30 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-100 sm:left-4 sm:top-4"
+          >
+            ☰ Sidebar
+          </button>
+        )}
 
         {/* Main Workspace Canvas */}
-        <main className="flex min-w-0 flex-1 flex-col px-2 py-8 sm:px-8">
+        <main className={activeView === "editor" ? "flex h-dvh min-w-0 flex-1 flex-col overflow-hidden px-2 py-2 sm:px-4 sm:py-3" : "flex min-h-screen min-w-0 flex-1 flex-col px-2 py-6 sm:px-6"}>
+          {activeView === "editor" ? (
+            <PhotoCanvas embedded />
+          ) : (
+            <>
           <header className="text-center">
             <h1 className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-[34px]">
               {greeting}, {displayName}
@@ -727,6 +759,8 @@ export default function DashboardShell({
               </button>
             </div>
           </section>
+            </>
+          )}
         </main>
       </div>
 

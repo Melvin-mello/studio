@@ -105,45 +105,66 @@ async function ProjectDetails({ id }: { id: string }) {
   const savedNote = (project.settings as { note?: string } | null)?.note ?? "";
 
   return (
-    <>
-      <div className="mt-4 rounded border p-4">
-        <p className="text-lg font-semibold">{project.name}</p>
-        <p className="mt-2 text-sm">
+    <div className="mt-5 space-y-6">
+      <div className="rounded-2xl border border-neutral-200/90 bg-neutral-50/70 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-lg font-bold tracking-tight text-neutral-950 sm:text-xl">
+            {project.name}
+          </h1>
+          <Link
+            href={`/editor?projectId=${encodeURIComponent(project.id)}`}
+            className="rounded-full bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-neutral-800"
+          >
+            Open in Editor
+          </Link>
+        </div>
+        <p className="mt-2 text-xs text-neutral-500">
           Last updated: {new Date(project.updated_at).toLocaleString()}
         </p>
       </div>
 
-      <form action={renameProject} className="mt-6 flex gap-2">
+      <form action={renameProject} className="flex flex-col gap-2.5 sm:flex-row">
         <input type="hidden" name="id" value={project.id} />
         <input
           name="name"
           placeholder="New project name"
-          className="flex-1 rounded border px-3 py-2"
+          className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none"
         />
-        <button type="submit" className="rounded bg-black px-4 py-2 text-white">
+        <button
+          type="submit"
+          className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+        >
           Rename
         </button>
       </form>
 
-      <form action={saveNote} className="mt-6 space-y-2">
+      <form action={saveNote} className="space-y-2.5">
+        <label className="block text-xs font-medium text-neutral-700">
+          Project Note
+        </label>
         <input type="hidden" name="id" value={project.id} />
         <textarea
           name="note"
           defaultValue={savedNote}
           placeholder="Write a note for this project"
           rows={4}
-          className="w-full rounded border px-3 py-2"
+          className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none"
         />
-        <button type="submit" className="rounded bg-black px-4 py-2 text-white">
+        <button
+          type="submit"
+          className="rounded-full bg-neutral-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-neutral-800"
+        >
           Save settings
         </button>
       </form>
 
-      <form action={deleteProject} className="mt-10">
-        <input type="hidden" name="id" value={project.id} />
-        <ConfirmDeleteButton />
-      </form>
-    </>
+      <div className="border-t border-neutral-200/80 pt-5">
+        <form action={deleteProject}>
+          <input type="hidden" name="id" value={project.id} />
+          <ConfirmDeleteButton />
+        </form>
+      </div>
+    </div>
   );
 }
 
@@ -155,13 +176,26 @@ export default async function ProjectPage({
   const { id } = await params;
 
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <Link href="/projects" className="inline-block underline">
-        Back to projects
-      </Link>
-      <Suspense fallback={<p className="mt-4">Loading project...</p>}>
-        <ProjectDetails id={id} />
-      </Suspense>
-    </main>
+    <div className="min-h-dvh bg-neutral-50/70 text-neutral-900">
+      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-[0_2px_16px_rgba(0,0,0,0.04)] sm:p-8">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50"
+          >
+            Back to projects
+          </Link>
+          <Suspense
+            fallback={
+              <p className="mt-5 text-xs text-neutral-500">
+                Loading project...
+              </p>
+            }
+          >
+            <ProjectDetails id={id} />
+          </Suspense>
+        </div>
+      </main>
+    </div>
   );
 }

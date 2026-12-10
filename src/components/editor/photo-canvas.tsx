@@ -6,8 +6,9 @@ import Konva from "konva";
 import StudioSidebar from "@/components/dashboard/studio-sidebar";
 import { uploadProjectPhoto, saveEditorSettings, type EditorSettings } from "@/lib/storage/project-photos";
 
-const STAGE_BASE_W = 736;
-const STAGE_BASE_H = 552;
+const STAGE_BASE_W = 360;
+const STAGE_BASE_H = 320;
+const CANVAS_BLEED = 48;
 const PENDING_PHOTO_KEY = "studio:pending-photo-url";
 const PENDING_PHOTO_NAME_KEY = "studio:pending-photo-name";
 
@@ -117,6 +118,7 @@ type PhotoCanvasProps = {
   presetMode?: string;
   initialSettings?: Partial<EditorSettings> | null;
   initialPhotoUrl?: string | null;
+  embedded?: boolean;
 };
 
 export default function PhotoCanvas({
@@ -126,6 +128,7 @@ export default function PhotoCanvas({
   presetMode,
   initialSettings,
   initialPhotoUrl,
+  embedded = false,
 }: PhotoCanvasProps) {
   const [url, setUrl] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -133,6 +136,9 @@ export default function PhotoCanvas({
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState<InspectorTab>("borders");
   const [activeDockTool, setActiveDockTool] = useState<DockToolId>("select");
+  const [photoOffsetX, setPhotoOffsetX] = useState(0);
+  const [photoOffsetY, setPhotoOffsetY] = useState(0);
+  const pinchDistRef = useRef<number | null>(null);
   const [selectedLayer, setSelectedLayer] = useState<LayerKey>("photo");
   const [zoomPct, setZoomPct] = useState(100);
 
@@ -173,6 +179,7 @@ export default function PhotoCanvas({
     badge: true,
   });
 
+  const [aiPrompt, setAiPrompt] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -401,7 +408,7 @@ export default function PhotoCanvas({
       setActiveTab("stickers");
       setSelectedLayer("badge");
     } else if (tool === "select") {
-      setMessage("Select mode active: drag text or badge overlays on canvas.");
+      setMessage("Select cursor active: drag the photo or overlays inside the canvas.");
     }
   }
 
@@ -449,7 +456,7 @@ export default function PhotoCanvas({
   function downloadPng() {
     const stage = stageRef.current;
     if (!stage) return;
-    const dataUrl = stage.toDataURL({ pixelRatio: 2 });
+    const dataUrl = stage.toDataURL({ x: CANVAS_BLEED, y: CANVAS_BLEED, width: stageWidth, height: stageHeight, pixelRatio: 2 });
     const link = document.createElement("a");
     link.href = dataUrl;
     link.download = "studio-edit.png";
@@ -495,11 +502,28 @@ export default function PhotoCanvas({
     }
   }
 
-  const { stageWidth, stageHeight, width, height, x, y } = useMemo(() => {
+  const { stageWidth, stageHeight, outerWidth, outerHeight, width, height, x, y } = useMemo(() => {
     let sW = STAGE_BASE_W;
     let sH = STAGE_BASE_H;
     const ratioObj = RATIOS.find((r) => r.id === eRatioId);
-    if (ratioObj?.ratio) {
+    if (img) {
+      const swapped = Math.abs(eRotation % 180) === 90;
+      const srcW = swapped ? img.height : img.width;
+      const srcH = swapped ? img.width : img.height;
+      const maxW = STAGE_BASE_W;
+      const maxH = STAGE_BASE_H;
+      const baseScale = Math.min(maxW / srcW, maxH / srcH);
+      const pad = eBorderSize * 2;
+      sW = Math.max(80, Math.round(srcW * baseScale + pad));
+      sH = Math.max(80, Math.round(srcH * baseScale + pad));
+      if (ratioObj?.ratio) {
+        if (ratioObj.ratio >= 1) {
+          sW = Math.max(80, Math.round(sH * ratioObj.ratio));
+        } else {
+          sH = Math.max(80, Math.round(sW / ratioObj.ratio));
+        }
+      }
+    } else if (ratioObj?.ratio) {
       if (ratioObj.ratio >= 1) {
         sW = STAGE_BASE_W;
         sH = Math.round(STAGE_BASE_W / ratioObj.ratio);
@@ -524,12 +548,34 @@ export default function PhotoCanvas({
     return {
       stageWidth: sW,
       stageHeight: sH,
+      outerWidth: sW + CANVAS_BLEED * 2,
+      outerHeight: sH + CANVAS_BLEED * 2,
       width: iW,
       height: iH,
-      x: sW / 2,
-      y: sH / 2,
+      x: CANVAS_BLEED + sW / 2 + photoOffsetX,
+      y: CANVAS_BLEED + sH / 2 + photoOffsetY,
     };
-  }, [img, eRatioId, eBorderSize, eRotation]);
+  }, [img, eRatioId, eBorderSize, eRotation, photoOffsetX, photoOffsetY]);
+
+  function alignPhoto(mode: "center" | "left" | "right" | "top" | "bottom") {
+    const baseCenterX = CANVAS_BLEED + stageWidth / 2;
+    const baseCenterY = CANVAS_BLEED + stageHeight / 2;
+    const halfW = width / 2;
+    const halfH = height / 2;
+    let targetX = baseCenterX;
+    let targetY = baseCenterY;
+
+    if (mode === "left") targetX = CANVAS_BLEED + halfW;
+    if (mode === "right") targetX = CANVAS_BLEED + stageWidth - halfW;
+    if (mode === "top") targetY = CANVAS_BLEED + halfH;
+    if (mode === "bottom") targetY = CANVAS_BLEED + stageHeight - halfH;
+
+    setPhotoOffsetX(targetX - baseCenterX);
+    setPhotoOffsetY(targetY - baseCenterY);
+    setSelectedLayer("photo");
+    if (img && !isEditing) setIsEditing(true);
+    setMessage(`Photo aligned: ${mode}.`);
+  }
 
   const activeFont = FONT_OPTIONS.find((f) => f.id === captionFontId) ?? FONT_OPTIONS[0];
   const eCaptionSize = Math.max(12, 24 + eCaptionSizeDelta);
@@ -546,19 +592,28 @@ export default function PhotoCanvas({
   const resolvedBadgeY = badgeY ?? 24;
   const badgeTextColor = badgeBg === "#fef3c7" ? "#111827" : "#ffffff";
 
-  return (
-    <div className="flex min-h-screen bg-neutral-100 text-neutral-900">
-      <StudioSidebar />
+  const [isMobileView, setIsMobileView] = useState<boolean>(false);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState<boolean>(false);
+  useEffect(() => {
+    const syncViewport = () => setIsMobileView(window.innerWidth < 1024);
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+    return () => window.removeEventListener("resize", syncViewport);
+  }, []);
 
-      <div className="flex min-w-0 flex-1 flex-col space-y-5 p-4 md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-4">
-          <div>
-            <h2 className="text-base font-semibold text-neutral-900">{projectTitle || "Photo Studio"}</h2>
-            <p className="text-xs text-neutral-500">
+  return (
+    <div className={embedded ? "flex h-full min-h-0 w-full flex-col overflow-hidden text-neutral-900" : "flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-white px-2 py-2 text-neutral-900 sm:px-4 sm:py-3"}>
+      {!embedded && <StudioSidebar />}
+
+      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-2">
+        <div className="flex shrink-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto rounded-xl border border-neutral-200 bg-white px-3 py-2 sm:flex-wrap sm:overflow-visible sm:px-4 sm:py-3">
+          <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <h2 className="text-sm font-semibold text-neutral-900 sm:text-base">{projectTitle || "Photo Studio"}</h2>
+            <span className="hidden text-xs text-neutral-500 sm:inline">
               {img ? `${Math.round(stageWidth)}×${Math.round(stageHeight)}px · Tool: ${activeDockTool} · Zoom ${zoomPct}%` : "Upload a photo to begin"}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+            </span>
+        </div>
+<div className="flex shrink-0 flex-nowrap items-center gap-2 sm:flex-wrap">
             <input
               ref={fileInputRef}
               type="file"
@@ -577,7 +632,7 @@ export default function PhotoCanvas({
               <button
                 type="button"
                 onClick={handleEditClick}
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50"
+                className="hidden rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 sm:inline-flex"
               >
                 Edit
               </button>
@@ -586,7 +641,7 @@ export default function PhotoCanvas({
               <button
                 type="button"
                 onClick={handleResetClick}
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50"
+                className="hidden rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 sm:inline-flex"
               >
                 Reset
               </button>
@@ -596,7 +651,7 @@ export default function PhotoCanvas({
                 type="button"
                 onClick={saveToProject}
                 disabled={!img || saving}
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 disabled:opacity-40"
+                className="hidden rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 disabled:opacity-40 sm:inline-flex"
               >
                 {saving ? "Saving..." : "Save to project"}
               </button>
@@ -612,9 +667,58 @@ export default function PhotoCanvas({
           </div>
         </div>
 
-        {/* Primary Tool & Utility Buttons */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
+
+        <div className="hidden lg:block">
+{/* Primary Tool & Utility Buttons */}
+        <div className="pointer-events-none relative z-20 mb-2.5 flex w-full justify-center px-1">
+            <form
+            onSubmit={(e) => {
+            e.preventDefault();
+            const trimmed = aiPrompt.trim();
+            if (!trimmed) return;
+            setMessage(`AI specification recorded: ${trimmed}`);
+            setAiPrompt("");
+            }}
+            className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-2.5 rounded-3xl border border-neutral-200/90 bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-sm"
+            >
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+            <input
+            type="text"
+            value={aiPrompt}
+            onChange={(e) => setAiPrompt(e.target.value)}
+            placeholder="Describe an edit..."
+            aria-label="Describe an edit"
+            className="min-w-0 flex-1 bg-transparent text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none"
+            />
+            </div>
+            <button
+            type="submit"
+            aria-label="Send edit specification"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition ${
+            aiPrompt.trim()
+            ? "bg-neutral-900 text-white hover:bg-neutral-800"
+            : "bg-neutral-200 text-white"
+            }`}
+            >
+            <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            >
+            <path d="M12 19V5" />
+            <path d="M5 12l7-7 7 7" />
+            </svg>
+            </button>
+            </form>
+          </div>
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white px-3 py-2 lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
+          <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap">
             {(
               [
                 ["select", "Select"],
@@ -629,8 +733,22 @@ export default function PhotoCanvas({
               <button
                 key={id}
                 type="button"
-                onClick={() => handleDockToolClick(id)}
-                className={`rounded-full px-3 py-1 text-xs font-medium border ${
+                onClick={() => {
+    handleDockToolClick(id);
+    if (img && !isEditing) setIsEditing(true);
+    const tabMap: Partial<Record<DockToolId, InspectorTab>> = {
+      stickers: "stickers",
+      text: "text",
+      filters: "filters",
+      "ai-brush": "adjust",
+      erase: "adjust",
+      crop: "borders",
+    };
+    const nextTab = tabMap[id];
+    if (nextTab) setActiveTab(nextTab);
+    setMobilePanelOpen(true);
+  }}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium border ${
                   activeDockTool === id
                     ? "border-neutral-900 bg-neutral-900 text-white"
                     : "border-neutral-200 bg-neutral-50 text-neutral-800 hover:bg-neutral-100"
@@ -641,21 +759,14 @@ export default function PhotoCanvas({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
-            >
-              Photo
-            </button>
+          <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap">
             <button
               type="button"
               onClick={() => {
                 if (img && !isEditing) setIsEditing(true);
-                setActiveTab("templates");
+                setActiveTab("templates"); setMobilePanelOpen(true);
               }}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "templates"
                   ? "border-neutral-900 bg-neutral-900 text-white"
                   : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
@@ -667,9 +778,9 @@ export default function PhotoCanvas({
               type="button"
               onClick={() => {
                 if (img && !isEditing) setIsEditing(true);
-                setActiveTab("layers");
+                setActiveTab("layers"); setMobilePanelOpen(true);
               }}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "layers"
                   ? "border-neutral-900 bg-neutral-900 text-white"
                   : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
@@ -677,13 +788,13 @@ export default function PhotoCanvas({
             >
               Layers
             </button>
-            <button
+          <button
               type="button"
               onClick={() => {
                 if (img && !isEditing) setIsEditing(true);
-                setActiveTab("more");
+                setActiveTab("more"); setMobilePanelOpen(true);
               }}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "more"
                   ? "border-neutral-900 bg-neutral-900 text-white"
                   : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
@@ -722,29 +833,70 @@ export default function PhotoCanvas({
         </div>
 
         {message && <p className="text-xs text-neutral-600">{message}</p>}
-
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="flex items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/60 p-4">
-            <div
+        </div>
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_320px]">
+          <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/60 p-2 sm:p-4">
+            <div className="absolute left-1/2 top-2.5 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-neutral-200 bg-white/95 px-2.5 py-1 text-xs shadow-xs lg:hidden">
+              <button type="button" onClick={() => setZoomPct((z) => Math.max(25, z - 10))} className="px-1 font-medium">−</button>
+              <span className="min-w-[38px] text-center">{zoomPct}%</span>
+              <button type="button" onClick={() => setZoomPct((z) => Math.min(200, z + 10))} className="px-1 font-medium">+</button>
+              <button type="button" onClick={() => setZoomPct(100)} className="ml-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium">Fit</button>
+            </div>
+            <div className="relative inline-block">
+              {activeDockTool === "select" && img && (
+                <div
+                  style={{
+                    left: `calc(50% + ${photoOffsetX * (zoomPct / 100)}px)`,
+                    top: `calc(50% + ${photoOffsetY * (zoomPct / 100)}px)`,
+                  }}
+                  className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-900 bg-white/95 px-2 py-0.5 text-[11px] font-medium text-neutral-900 shadow-sm"
+                >
+                  ↖ Drag
+                </div>
+              )}
+              <div
               style={{
-                transform: `scale(${zoomPct / 100})`,
+                transform: `scale(${(zoomPct / 100) * (isMobileView ? Math.min(1, 340 / Math.max(1, outerWidth)) : 1)})`,
                 transformOrigin: "center center",
               }}
-              className="inline-block border border-neutral-300 bg-white shadow-xs transition-transform"
+              className="inline-block overflow-visible transition-transform"
             >
               <Stage
                 ref={stageRef}
-                width={stageWidth}
-                height={stageHeight}
+                width={Math.round(outerWidth * (zoomPct / 100))}
+                height={Math.round(outerHeight * (zoomPct / 100))}
+                scaleX={zoomPct / 100}
+                scaleY={zoomPct / 100}
                 onMouseDown={handleStagePointerDown}
                 onMouseMove={handleStagePointerMove}
                 onMouseUp={handleStagePointerUp}
                 onTouchStart={handleStagePointerDown}
-                onTouchMove={handleStagePointerMove}
-                onTouchEnd={handleStagePointerUp}
+                onTouchMove={(e) => {
+                  const touches = e.evt.touches;
+                  if (touches && touches.length === 2) {
+                    e.evt.preventDefault();
+                    const dx = touches[0].clientX - touches[1].clientX;
+                    const dy = touches[0].clientY - touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    if (pinchDistRef.current && pinchDistRef.current > 0) {
+                      const ratio = dist / pinchDistRef.current;
+                      setZoomPct((prev) => Math.min(400, Math.max(25, Math.round(prev * ratio))));
+                    }
+                    pinchDistRef.current = dist;
+                    return;
+                  }
+                  pinchDistRef.current = null;
+                  handleStagePointerMove(e);
+                }}
+                onTouchEnd={(e) => {
+                  pinchDistRef.current = null;
+                  handleStagePointerUp();
+                }}
               >
                 <Layer>
-                  <Rect x={0} y={0} width={stageWidth} height={stageHeight} fill={eBorderColor} />
+                  {(!img || activeDockTool === "select") && (
+                    <Rect x={CANVAS_BLEED} y={CANVAS_BLEED} width={stageWidth} height={stageHeight} fill={eBorderColor} stroke="#d4d4d4" strokeWidth={1} />
+                  )}
                   {img && visibleLayers.photo && (
                     <KonvaImage
                       ref={imageRef}
@@ -759,7 +911,16 @@ export default function PhotoCanvas({
                       scaleX={eFlipX ? -1 : 1}
                       scaleY={eFlipY ? -1 : 1}
                       cornerRadius={eCornerRadius}
+                      draggable={activeDockTool === "select"}
                       onClick={() => setSelectedLayer("photo")}
+                      onDragStart={() => {
+                        if (!isEditing) setIsEditing(true);
+                        setSelectedLayer("photo");
+                      }}
+                      onDragEnd={(e) => {
+                        setPhotoOffsetX(e.target.x() - (CANVAS_BLEED + stageWidth / 2));
+                        setPhotoOffsetY(e.target.y() - (CANVAS_BLEED + stageHeight / 2));
+                      }}
                     />
                   )}
                   {visibleLayers.brush &&
@@ -823,11 +984,16 @@ export default function PhotoCanvas({
                     />
                   )}
                 </Layer>
-              </Stage>
+                </Stage>
+              </div>
             </div>
           </div>
 
-          <aside className="space-y-4 rounded-xl border border-neutral-200 bg-white p-4">
+          <aside className={`${mobilePanelOpen ? "block" : "hidden"} max-h-[34vh] min-h-0 space-y-3 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-3 sm:p-4 lg:block lg:max-h-none lg:overflow-visible lg:space-y-4`}>
+            <div className="flex items-center justify-between lg:hidden">
+              <span className="text-xs font-semibold text-neutral-700">Tool Options</span>
+              <button type="button" onClick={() => setMobilePanelOpen(false)} className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700">Done</button>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
@@ -1260,6 +1426,124 @@ export default function PhotoCanvas({
               </div>
             )}
           </aside>
+        </div>
+        <div className="lg:hidden">
+{/* Primary Tool & Utility Buttons */}
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white px-3 py-2 lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
+        <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap">
+            {(
+              [
+                ["select", "Select"],
+                ["ai-brush", "AI Brush"],
+                ["erase", "Erase"],
+                ["crop", "Crop"],
+                ["filters", "Filters"],
+                ["text", "Text"],
+                ["stickers", "Stickers"],
+              ] as [DockToolId, string][]
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+    handleDockToolClick(id);
+    if (img && !isEditing) setIsEditing(true);
+    const tabMap: Partial<Record<DockToolId, InspectorTab>> = {
+      stickers: "stickers",
+      text: "text",
+      filters: "filters",
+      "ai-brush": "adjust",
+      erase: "adjust",
+      crop: "borders",
+    };
+    const nextTab = tabMap[id];
+    if (nextTab) setActiveTab(nextTab);
+    setMobilePanelOpen(true);
+  }}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium border ${
+                  activeDockTool === id
+                    ? "border-neutral-900 bg-neutral-900 text-white"
+                    : "border-neutral-200 bg-neutral-50 text-neutral-800 hover:bg-neutral-100"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+<div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                if (img && !isEditing) setIsEditing(true);
+                setActiveTab("templates"); setMobilePanelOpen(true);
+              }}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
+                activeTab === "templates"
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
+              }`}
+            >
+              Templates
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (img && !isEditing) setIsEditing(true);
+                setActiveTab("layers"); setMobilePanelOpen(true);
+              }}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
+                activeTab === "layers"
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
+              }`}
+            >
+              Layers
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (img && !isEditing) setIsEditing(true);
+                setActiveTab("more"); setMobilePanelOpen(true);
+              }}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
+                activeTab === "more"
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
+              }`}
+            >
+              More
+            </button>
+
+            <div className="ml-1 flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setZoomPct((z) => Math.max(25, z - 10))}
+                className="rounded px-1.5 py-0.5 hover:bg-neutral-200"
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+              <span className="min-w-[38px] text-center">{zoomPct}%</span>
+              <button
+                type="button"
+                onClick={() => setZoomPct((z) => Math.min(200, z + 10))}
+                className="rounded px-1.5 py-0.5 hover:bg-neutral-200"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoomPct(100)}
+                className="rounded px-1.5 py-0.5 font-medium hover:bg-neutral-200"
+              >
+                Fit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {message && <p className="text-xs text-neutral-600">{message}</p>}
         </div>
       </div>
     </div>
