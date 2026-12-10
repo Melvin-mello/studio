@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import LandingPage from "@/components/landing/landing-page";
 
-export default async function HomePage() {
+async function HomeContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -13,4 +14,12 @@ export default async function HomePage() {
   }
 
   return <LandingPage />;
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-neutral-50" />}>
+      <HomeContent />
+    </Suspense>
+  );
 }

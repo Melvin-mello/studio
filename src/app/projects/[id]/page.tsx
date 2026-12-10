@@ -81,7 +81,12 @@ async function deleteProject(formData: FormData) {
   redirect("/projects");
 }
 
-async function ProjectDetails({ id }: { id: string }) {
+async function ProjectDetails({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
   const supabase = await createClient();
   const {
     data: { user },
@@ -168,13 +173,11 @@ async function ProjectDetails({ id }: { id: string }) {
   );
 }
 
-export default async function ProjectPage({
+export default function ProjectPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-
   return (
     <div className="min-h-dvh bg-neutral-50/70 text-neutral-900">
       <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
@@ -192,7 +195,7 @@ export default async function ProjectPage({
               </p>
             }
           >
-            <ProjectDetails id={id} />
+            <ProjectDetails params={params} />
           </Suspense>
         </div>
       </main>

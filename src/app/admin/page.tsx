@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 const SUPER_ADMIN_EMAIL = "mainamelvin18@gmail.com";
 
-export default async function AdminPage() {
+async function AdminContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -30,6 +31,84 @@ export default async function AdminPage() {
       .limit(100),
   ]);
 
+  return (
+    <div className="space-y-8">
+      <section className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-neutral-950">
+            All Accounts ({profiles?.length ?? 0})
+          </h2>
+        </div>
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-neutral-200 text-neutral-500">
+                <th className="py-2.5 pr-4 font-medium">Email</th>
+                <th className="py-2.5 pr-4 font-medium">Plan</th>
+                <th className="py-2.5 pr-4 font-medium">Credits</th>
+                <th className="py-2.5 font-medium">Joined</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {(profiles ?? []).map((p) => (
+                <tr key={p.id}>
+                  <td className="py-3 pr-4 font-medium text-neutral-900">
+                    {p.email ?? "—"}
+                  </td>
+                  <td className="py-3 pr-4 text-neutral-600">{p.plan}</td>
+                  <td className="py-3 pr-4 font-mono text-neutral-700">
+                    {p.credits}
+                  </td>
+                  <td className="py-3 text-neutral-500">
+                    {new Date(p.created_at).toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <h2 className="text-base font-bold text-neutral-950">
+          Recent Signups &amp; Logins ({logs?.length ?? 0})
+        </h2>
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-neutral-200 text-neutral-500">
+                <th className="py-2.5 pr-4 font-medium">Event</th>
+                <th className="py-2.5 pr-4 font-medium">Email</th>
+                <th className="py-2.5 font-medium">Time</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {(logs ?? []).map((entry) => (
+                <tr key={entry.id}>
+                  <td className="py-3 pr-4">
+                    <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-800">
+                      {entry.event_type}
+                    </span>
+                  </td>
+                  <td className="py-3 pr-4 font-medium text-neutral-900">
+                    {entry.email ?? "—"}
+                  </td>
+                  <td className="py-3 text-neutral-500">
+                    {new Date(entry.created_at).toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function AdminPage() {
   return (
     <div className="min-h-dvh bg-neutral-50/70 px-4 py-8 text-neutral-900 sm:px-6">
       <div className="mx-auto max-w-5xl space-y-8">
@@ -57,77 +136,15 @@ export default async function AdminPage() {
           </div>
         </header>
 
-        <section className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-neutral-950">
-              All Accounts ({profiles?.length ?? 0})
-            </h2>
-          </div>
-
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-neutral-200 text-neutral-500">
-                  <th className="py-2.5 pr-4 font-medium">Email</th>
-                  <th className="py-2.5 pr-4 font-medium">Plan</th>
-                  <th className="py-2.5 pr-4 font-medium">Credits</th>
-                  <th className="py-2.5 font-medium">Joined</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-100">
-                {(profiles ?? []).map((p) => (
-                  <tr key={p.id}>
-                    <td className="py-3 pr-4 font-medium text-neutral-900">
-                      {p.email ?? "—"}
-                    </td>
-                    <td className="py-3 pr-4 text-neutral-600">{p.plan}</td>
-                    <td className="py-3 pr-4 font-mono text-neutral-700">
-                      {p.credits}
-                    </td>
-                    <td className="py-3 text-neutral-500">
-                      {new Date(p.created_at).toLocaleString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-          <h2 className="text-base font-bold text-neutral-950">
-            Recent Signups &amp; Logins ({logs?.length ?? 0})
-          </h2>
-
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-neutral-200 text-neutral-500">
-                  <th className="py-2.5 pr-4 font-medium">Event</th>
-                  <th className="py-2.5 pr-4 font-medium">Email</th>
-                  <th className="py-2.5 font-medium">Time</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-100">
-                {(logs ?? []).map((entry) => (
-                  <tr key={entry.id}>
-                    <td className="py-3 pr-4">
-                      <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-800">
-                        {entry.event_type}
-                      </span>
-                    </td>
-                    <td className="py-3 pr-4 font-medium text-neutral-900">
-                      {entry.email ?? "—"}
-                    </td>
-                    <td className="py-3 text-neutral-500">
-                      {new Date(entry.created_at).toLocaleString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <Suspense
+          fallback={
+            <div className="rounded-3xl border border-neutral-200/90 bg-white p-6 text-xs text-neutral-500 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+              Loading admin records...
+            </div>
+          }
+        >
+          <AdminContent />
+        </Suspense>
       </div>
     </div>
   );
