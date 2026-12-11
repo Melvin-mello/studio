@@ -100,6 +100,47 @@ const FONT_OPTIONS = [
 const BADGE_TAGS = ["NEW", "SALE", "TOP PICK", "LIMITED", "HANDMADE"];
 const BADGE_COLORS = ["#111827", "#dc2626", "#2563eb", "#059669", "#d97706"];
 
+
+function eraseFromStrokes(
+  prevStrokes: BrushStroke[],
+  px: number,
+  py: number,
+  radius: number
+): BrushStroke[] {
+  const rSq = radius * radius;
+  const next: BrushStroke[] = [];
+  for (const stroke of prevStrokes) {
+    let currentSegment: number[] = [];
+    for (let i = 0; i < stroke.points.length; i += 2) {
+      const x = stroke.points[i];
+      const y = stroke.points[i + 1];
+      const dx = x - px;
+      const dy = y - py;
+      const hit = dx * dx + dy * dy <= rSq;
+      if (!hit) {
+        currentSegment.push(x, y);
+      } else if (currentSegment.length >= 4) {
+        next.push({
+          ...stroke,
+          id: stroke.id + "-" + i + "-" + Math.random().toString(36).slice(2, 6),
+          points: currentSegment,
+        });
+        currentSegment = [];
+      } else {
+        currentSegment = [];
+      }
+    }
+    if (currentSegment.length >= 4) {
+      next.push({
+        ...stroke,
+        id: stroke.id + "-end-" + Math.random().toString(36).slice(2, 6),
+        points: currentSegment,
+      });
+    }
+  }
+  return next;
+}
+
 type BrushStroke = {
   id: string;
   points: number[];
@@ -526,7 +567,7 @@ export default function PhotoCanvas({
 
   function handleStagePointerDown(e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) {
     if (!img) return;
-    if (activeDockTool !== "ai-brush") return;
+    if (activeDockTool !== "ai-brush" && activeDockTool !== "erase") return;
     if (!isEditing) setIsEditing(true);
     const pos = e.target.getStage()?.getPointerPosition();
     if (!pos) return;
@@ -534,6 +575,11 @@ export default function PhotoCanvas({
     const scale = zoomPct / 100;
     const xPos = pos.x / scale;
     const yPos = pos.y / scale;
+    if (activeDockTool === "erase") {
+      const eraseRadius = Math.max(14, brushSize * 1.5) / scale;
+      setStrokes((prev) => eraseFromStrokes(prev, xPos, yPos, eraseRadius));
+      return;
+    }
     setStrokes((prev) => [
       ...prev,
       {
@@ -546,12 +592,17 @@ export default function PhotoCanvas({
   }
 
   function handleStagePointerMove(e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) {
-    if (!isDrawingRef.current || activeDockTool !== "ai-brush") return;
+    if (!isDrawingRef.current || (activeDockTool !== "ai-brush" && activeDockTool !== "erase")) return;
     const pos = e.target.getStage()?.getPointerPosition();
     if (!pos) return;
     const scale = zoomPct / 100;
     const xPos = pos.x / scale;
     const yPos = pos.y / scale;
+    if (activeDockTool === "erase") {
+      const eraseRadius = Math.max(14, brushSize * 1.5) / scale;
+      setStrokes((prev) => eraseFromStrokes(prev, xPos, yPos, eraseRadius));
+      return;
+    }
     setStrokes((prev) => {
       if (prev.length === 0) return prev;
       const next = [...prev];
@@ -997,11 +1048,6 @@ export default function PhotoCanvas({
                         tension={0.4}
                         lineCap="round"
                         lineJoin="round"
-                        onClick={() => {
-                          if (activeDockTool === "erase") {
-                            setStrokes((prev) => prev.filter((item) => item.id !== stroke.id));
-                          }
-                        }}
                       />
                     ))}
                   {eBadge && visibleLayers.badge && (
