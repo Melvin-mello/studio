@@ -1300,6 +1300,8 @@ export default function PhotoCanvas({
                     className="mt-1 w-full"
                   />
                 </label>
+                <div>
+                <div className="mb-1.5 text-xs font-medium text-neutral-700">Flip &amp; Mirror</div>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -1323,9 +1325,12 @@ export default function PhotoCanvas({
                   </button>
                 </div>
               </div>
-            )}
 
+                </div>
+              )}
             {activeTab === "filters" && (
+              <div className="space-y-2">
+              <div className="text-xs font-medium text-neutral-700">Filter Presets</div>
               <div className="flex flex-wrap gap-2">
                 {FILTER_PRESETS.map((preset) => (
                   <button
@@ -1345,10 +1350,13 @@ export default function PhotoCanvas({
                   </button>
                 ))}
               </div>
-            )}
+            </div>
+          )}
 
             {activeTab === "text" && (
               <div className="space-y-3">
+                <label className="block text-xs font-medium text-neutral-700">
+                <span>Caption Text</span>
                 <input
                   type="text"
                   value={caption}
@@ -1359,6 +1367,9 @@ export default function PhotoCanvas({
                   }}
                   className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-xs"
                 />
+                </label>
+              <label className="block text-xs font-medium text-neutral-700">
+                <span>Font Style</span>
                 <select
                   value={captionFontId}
                   onChange={(e) => setCaptionFontId(e.target.value)}
@@ -1370,7 +1381,8 @@ export default function PhotoCanvas({
                     </option>
                   ))}
                 </select>
-                <div className="flex items-center gap-2">
+                </label>
+              <div className="flex items-center gap-2">
                   <span className="text-xs text-neutral-600">Color</span>
                   <input
                     type="color"
@@ -1395,6 +1407,8 @@ export default function PhotoCanvas({
 
             {activeTab === "stickers" && (
               <div className="space-y-3">
+                <div>
+                <div className="mb-1.5 text-xs font-medium text-neutral-700">Tag Label</div>
                 <div className="flex flex-wrap gap-1.5">
                   {BADGE_TAGS.map((tag) => (
                     <button
@@ -1414,6 +1428,9 @@ export default function PhotoCanvas({
                     </button>
                   ))}
                 </div>
+              </div>
+              <div>
+                <div className="mb-1.5 text-xs font-medium text-neutral-700">Tag Color</div>
                 <div className="flex items-center gap-2">
                   {BADGE_COLORS.map((c) => (
                     <button
@@ -1440,7 +1457,8 @@ export default function PhotoCanvas({
                   />
                 </label>
               </div>
-            )}
+              </div>
+              )}
 
             {activeTab === "templates" && (
               <div className="space-y-2">
