@@ -898,7 +898,7 @@ export default function PhotoCanvas({
 
         {message && <p className="px-1 text-xs text-stone-300">{message}</p>}
         </div>
-        <div className="flex min-h-0 w-full flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1fr_260px]">
+        <div className="flex h-full min-h-0 w-full flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1fr_260px]">
           <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/60 p-4 sm:p-6">
             <div className="absolute left-1/2 top-2.5 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-neutral-200 bg-white/95 px-2.5 py-1 text-xs shadow-xs lg:hidden">
               <button type="button" onClick={() => setZoomPct((z) => Math.max(25, z - 10))} className="px-1 font-medium">−</button>
