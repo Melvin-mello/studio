@@ -781,7 +781,7 @@ export default function PhotoCanvas({
 
 
         
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white px-3 py-2 lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
+        <div className="flex shrink-0 flex-nowrap items-center gap-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white px-3 py-2 lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
           <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap">
             {(
               [
@@ -876,7 +876,7 @@ export default function PhotoCanvas({
               >
                 −
               </button>
-              <span className="min-w-[38px] text-center">{zoomPct}%</span>
+              <span className="min-w-[44px] text-center font-bold text-amber-300">{zoomPct}%</span>
               <button
                 type="button"
                 onClick={() => setZoomPct((z) => Math.min(200, z + 10))}
@@ -900,11 +900,11 @@ export default function PhotoCanvas({
         </div>
         <div className="flex h-full min-h-0 w-full flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1fr_260px]">
           <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/60 p-4 sm:p-6">
-            <div className="absolute left-1/2 top-2.5 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-neutral-200 bg-white/95 px-2.5 py-1 text-xs shadow-xs lg:hidden">
+            <div className="absolute left-1/2 top-2.5 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-neutral-300 bg-neutral-900 px-3 py-1 text-xs font-semibold text-white shadow-sm lg:hidden">
               <button type="button" onClick={() => setZoomPct((z) => Math.max(25, z - 10))} className="px-1 font-medium">−</button>
               <span className="min-w-[38px] text-center">{zoomPct}%</span>
               <button type="button" onClick={() => setZoomPct((z) => Math.min(200, z + 10))} className="px-1 font-medium">+</button>
-              <button type="button" onClick={() => setZoomPct(100)} className="ml-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium">Fit</button>
+              <button type="button" onClick={() => setZoomPct(100)} className="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-white/25">Fit</button>
             </div>
             <div className="relative inline-block">
               {activeDockTool === "select" && img && (
