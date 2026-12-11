@@ -180,8 +180,120 @@ export default function PhotoCanvas({
   });
 
   const [aiPrompt, setAiPrompt] = useState("");
+  const [aiEditing, setAiEditing] = useState(false);
+  const [aiProvider, setAiProvider] = useState<"gemini" | "huggingface">("gemini");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  async function getSourceImageForAi(): Promise<{ imageBase64: string; mimeType: string } | null> {
+    if (url && url.startsWith("data:")) {
+      const match = url.match(/^data:([^;]+);base64,(.+)$/);
+      if (match) {
+        return { mimeType: match[1], imageBase64: url };
+      }
+    }
+    if (url && !url.startsWith("blob:")) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const blob = await res.blob();
+          const mimeType = blob.type || "image/png";
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("Failed to read image"));
+            reader.readAsDataURL(blob);
+          });
+          if (dataUrl) return { imageBase64: dataUrl, mimeType };
+        }
+      } catch {
+        // fallback below
+      }
+    }
+    if (img) {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width || STAGE_BASE_W;
+      canvas.height = img.naturalHeight || img.height || STAGE_BASE_H;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return {
+          imageBase64: canvas.toDataURL("image/png"),
+          mimeType: "image/png",
+        };
+      }
+    }
+    if (stageRef.current) {
+      const dataUrl = stageRef.current.toDataURL({ pixelRatio: 1 });
+      if (dataUrl) {
+        return { imageBase64: dataUrl, mimeType: "image/png" };
+      }
+    }
+    return null;
+  }
+
+  async function handleAiEditSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = aiPrompt.trim();
+    if (!trimmed || aiEditing) return;
+
+    setAiEditing(true);
+    setMessage("Editing image with AI...");
+
+    try {
+      const source = await getSourceImageForAi();
+      if (!source) {
+        setMessage("Load or select an image first before using AI edit.");
+        return;
+      }
+
+      const selectedRatio = RATIOS.find((r) => r.id === ratioId);
+      const aspectRatioParam =
+        selectedRatio && selectedRatio.ratio
+          ? selectedRatio.label.includes(":")
+            ? selectedRatio.label
+            : undefined
+          : undefined;
+
+      const res = await fetch("/api/ai-edit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: trimmed,
+          imageBase64: source.imageBase64,
+          mimeType: source.mimeType,
+          provider: aiProvider,
+          ...(aspectRatioParam ? { aspectRatio: aspectRatioParam } : {}),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data?.imageUrl) {
+        throw new Error(data?.error || "AI edit failed");
+      }
+
+      const nextUrl: string = data.imageUrl;
+      setUrl(nextUrl);
+      setIsEditing(true);
+      setAiPrompt("");
+
+      const loadedImg = new Image();
+      loadedImg.crossOrigin = "anonymous";
+      loadedImg.onload = () => {
+        setImg(loadedImg);
+        setMessage("AI edit applied.");
+      };
+      loadedImg.onerror = () => {
+        setMessage("AI edit applied.");
+      };
+      loadedImg.src = nextUrl;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "AI edit failed";
+      setMessage(msg);
+    } finally {
+      setAiEditing(false);
+    }
+  }
 
   const stageRef = useRef<Konva.Stage>(null);
   const imageRef = useRef<Konva.Image>(null);
@@ -672,13 +784,7 @@ export default function PhotoCanvas({
 {/* Primary Tool & Utility Buttons */}
         <div className="pointer-events-none relative z-20 mb-2.5 flex w-full justify-center px-1">
             <form
-            onSubmit={(e) => {
-            e.preventDefault();
-            const trimmed = aiPrompt.trim();
-            if (!trimmed) return;
-            setMessage(`AI specification recorded: ${trimmed}`);
-            setAiPrompt("");
-            }}
+            onSubmit={handleAiEditSubmit}
             className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-2.5 rounded-3xl border border-neutral-200/90 bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-sm"
             >
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -687,13 +793,25 @@ export default function PhotoCanvas({
             type="text"
             value={aiPrompt}
             onChange={(e) => setAiPrompt(e.target.value)}
-            placeholder="Describe an edit..."
+            placeholder={aiEditing ? "Applying AI edit..." : "Describe an edit..."}
+            disabled={aiEditing}
             aria-label="Describe an edit"
             className="min-w-0 flex-1 bg-transparent text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none"
             />
             </div>
-            <button
+            <select
+            value={aiProvider}
+            onChange={(e) => setAiProvider(e.target.value as "gemini" | "huggingface")}
+            disabled={aiEditing}
+            aria-label="AI model provider"
+            className="shrink-0 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-700 focus:outline-none"
+          >
+            <option value="gemini">Gemini</option>
+            <option value="huggingface">Hugging Face</option>
+          </select>
+          <button
             type="submit"
+            disabled={aiEditing || !aiPrompt.trim()}
             aria-label="Send edit specification"
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition ${
             aiPrompt.trim()
