@@ -717,7 +717,7 @@ export default function PhotoCanvas({
     <div style={!embedded ? { backgroundColor: "#1c0d0d", backgroundImage: "radial-gradient(circle at top, #341717, #1c0d0d 58%, #120808)" } : undefined} className={embedded ? "flex h-full min-h-0 w-full flex-col overflow-hidden text-stone-100" : "flex h-dvh min-h-0 w-full flex-col overflow-hidden px-2 py-2 text-stone-100 sm:px-4 sm:py-3"}>
       {!embedded && <StudioSidebar />}
 
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-2">
+      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-4">
         <div className="flex shrink-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto rounded-2xl border border-white/10 bg-[#261111]/85 px-3 py-2 text-stone-100 backdrop-blur-md sm:flex-wrap sm:overflow-visible sm:px-4 sm:py-3">
           <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
             <h2 className="text-sm font-semibold text-stone-100 sm:text-base">{projectTitle || "Photo Studio"}</h2>
@@ -898,8 +898,8 @@ export default function PhotoCanvas({
 
         {message && <p className="px-1 text-xs text-stone-300">{message}</p>}
         </div>
-        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_320px]">
-          <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/60 p-2 sm:p-4">
+        <div className="flex min-h-0 w-full flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1fr_260px]">
+          <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/60 p-4 sm:p-6">
             <div className="absolute left-1/2 top-2.5 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-neutral-200 bg-white/95 px-2.5 py-1 text-xs shadow-xs lg:hidden">
               <button type="button" onClick={() => setZoomPct((z) => Math.max(25, z - 10))} className="px-1 font-medium">−</button>
               <span className="min-w-[38px] text-center">{zoomPct}%</span>
