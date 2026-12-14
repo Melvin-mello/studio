@@ -765,14 +765,14 @@ export default function PhotoCanvas({
   }, []);
 
   return (
-    <div style={!embedded ? { backgroundColor: "#1c0d0d", backgroundImage: "radial-gradient(circle at top, #341717, #1c0d0d 58%, #120808)" } : undefined} className={embedded ? "flex h-full min-h-0 w-full flex-col overflow-hidden text-stone-100" : "flex h-dvh min-h-0 w-full flex-col overflow-hidden px-2 py-2 text-stone-100 sm:px-4 sm:py-3"}>
+    <div style={!embedded ? { backgroundColor: "#1c0d0d", backgroundImage: "radial-gradient(circle at top, #341717, #1c0d0d 58%, #120808)" } : undefined} className={embedded ? "flex h-full min-h-0 w-full flex-col overflow-hidden text-white" : "flex h-dvh min-h-0 w-full flex-col overflow-hidden px-2 py-2 text-white sm:px-4 sm:py-3"}>
       {!embedded && <StudioSidebar />}
 
       <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-4">
-        <div className="flex shrink-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto rounded-2xl border border-white/10 bg-[#261111]/85 px-3 py-2 text-stone-100 backdrop-blur-md sm:flex-wrap sm:overflow-visible sm:px-4 sm:py-3">
+        <div className="flex shrink-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto rounded-2xl border border-white/10 bg-[#261111]/85 px-3 py-2 text-white backdrop-blur-md sm:flex-wrap sm:overflow-visible sm:px-4 sm:py-3">
           <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-            <h2 className="text-sm font-semibold text-stone-100 sm:text-base">{projectTitle || "Photo Studio"}</h2>
-            <span className="hidden text-xs text-stone-300/80 sm:inline">
+            <h2 className="text-sm font-semibold text-white sm:text-base">{projectTitle || "Photo Studio"}</h2>
+            <span className="hidden text-xs text-white/80 sm:inline">
               {img ? `${Math.round(stageWidth)}×${Math.round(stageHeight)}px · Tool: ${activeDockTool} · Zoom ${zoomPct}%` : "Upload a photo to begin"}
             </span>
         </div>
@@ -787,7 +787,7 @@ export default function PhotoCanvas({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-stone-100 hover:bg-white/15"
+              className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
             >
               Choose File
             </button>
@@ -795,7 +795,7 @@ export default function PhotoCanvas({
               <button
                 type="button"
                 onClick={handleEditClick}
-                className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-stone-100 hover:bg-white/15 sm:inline-flex"
+                className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 sm:inline-flex"
               >
                 Edit
               </button>
@@ -804,7 +804,7 @@ export default function PhotoCanvas({
               <button
                 type="button"
                 onClick={handleResetClick}
-                className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-stone-100 hover:bg-white/15 sm:inline-flex"
+                className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 sm:inline-flex"
               >
                 Reset
               </button>
@@ -814,7 +814,7 @@ export default function PhotoCanvas({
                 type="button"
                 onClick={saveToProject}
                 disabled={!img || saving}
-                className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-stone-100 hover:bg-white/15 disabled:opacity-40 sm:inline-flex"
+                className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 disabled:opacity-40 sm:inline-flex"
               >
                 {saving ? "Saving..." : "Save to project"}
               </button>
@@ -866,7 +866,7 @@ export default function PhotoCanvas({
                 className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium border ${
                   activeDockTool === id
                     ? "border-white/25 bg-[#472121] text-white"
-                    : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                    : "border-white/10 bg-white/10 text-white hover:bg-white/15"
                 }`}
               >
                 {label}
@@ -884,7 +884,7 @@ export default function PhotoCanvas({
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "templates"
                   ? "border-white/25 bg-[#472121] text-white"
-                  : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                  : "border-white/10 bg-white/10 text-white hover:bg-white/15"
               }`}
             >
               Templates
@@ -898,7 +898,7 @@ export default function PhotoCanvas({
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "layers"
                   ? "border-white/25 bg-[#472121] text-white"
-                  : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                  : "border-white/10 bg-white/10 text-white hover:bg-white/15"
               }`}
             >
               Layers
@@ -912,13 +912,13 @@ export default function PhotoCanvas({
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "more"
                   ? "border-white/25 bg-[#472121] text-white"
-                  : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                  : "border-white/10 bg-white/10 text-white hover:bg-white/15"
               }`}
             >
               More
             </button>
 
-            <div className="ml-1 flex items-center gap-1 rounded-full border border-white/10 bg-white/10 px-2 py-0.5 text-xs text-stone-100">
+            <div className="ml-1 flex items-center gap-1 rounded-full border border-white/10 bg-white/10 px-2 py-0.5 text-xs text-white">
               <button
                 type="button"
                 onClick={() => setZoomPct((z) => Math.max(25, z - 10))}
@@ -947,7 +947,7 @@ export default function PhotoCanvas({
           </div>
         </div>
 
-        {message && <p className="px-1 text-xs text-stone-300">{message}</p>}
+        {message && <p className="px-1 text-xs text-white">{message}</p>}
         </div>
         <div className="flex h-full min-h-0 w-full flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1fr_260px]">
           <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-auto rounded-xl border border-neutral-200 bg-neutral-200/60 p-4 sm:p-6">
@@ -1099,9 +1099,9 @@ export default function PhotoCanvas({
             </div>
           </div>
 
-          <aside className={`${mobilePanelOpen ? "block" : "hidden"} max-h-[34vh] min-h-0 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-[#261111]/85 p-3 text-stone-100 backdrop-blur-md sm:p-4 lg:block lg:max-h-none lg:overflow-visible lg:space-y-4`}>
+          <aside className={`${mobilePanelOpen ? "block" : "hidden"} max-h-[34vh] min-h-0 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-[#261111]/85 p-3 text-white backdrop-blur-md sm:p-4 lg:block lg:max-h-none lg:overflow-visible lg:space-y-4`}>
             <div className="flex items-center justify-between lg:hidden">
-              <span className="text-xs font-semibold text-neutral-700">Tool Options</span>
+              <span className="text-xs font-semibold text-white">Tool Options</span>
               <button type="button" onClick={() => setMobilePanelOpen(false)} className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700">Done</button>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -1138,7 +1138,7 @@ export default function PhotoCanvas({
             {activeTab === "borders" && (
               <div className="space-y-4">
                 <div>
-                  <p className="mb-1.5 text-xs font-semibold text-neutral-600">Aspect Ratio</p>
+                  <p className="mb-1.5 text-xs font-semibold text-white">Aspect Ratio</p>
                   <div className="grid grid-cols-3 gap-1.5">
                     {RATIOS.map((r) => (
                       <button
@@ -1161,7 +1161,7 @@ export default function PhotoCanvas({
                   </div>
                 </div>
                 <div>
-                  <p className="mb-1.5 text-xs font-semibold text-neutral-600">Frame Color</p>
+                  <p className="mb-1.5 text-xs font-semibold text-white">Frame Color</p>
                   <div className="flex flex-wrap gap-1.5">
                     {BORDER_SWATCHES.map((swatch) => (
                       <button
@@ -1180,7 +1180,7 @@ export default function PhotoCanvas({
                     ))}
                   </div>
                 </div>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Border: {borderSize}px</span>
                   <input
                     type="range"
@@ -1194,7 +1194,7 @@ export default function PhotoCanvas({
                     className="mt-1 w-full"
                   />
                 </label>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Corner radius: {cornerRadius}px</span>
                   <input
                     type="range"
@@ -1215,7 +1215,7 @@ export default function PhotoCanvas({
               <div className="space-y-3">
                 <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-neutral-700">Brush ({strokes.length} strokes)</span>
+                    <span className="text-xs font-semibold text-white">Brush ({strokes.length} strokes)</span>
                     <button
                       type="button"
                       onClick={() => setStrokes([])}
@@ -1225,14 +1225,14 @@ export default function PhotoCanvas({
                     </button>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-neutral-600">Color</span>
+                    <span className="text-xs text-white">Color</span>
                     <input
                       type="color"
                       value={brushColor}
                       onChange={(e) => setBrushColor(e.target.value)}
                       className="h-6 w-9 cursor-pointer rounded border border-neutral-200"
                     />
-                    <span className="ml-2 text-xs text-neutral-600">Size: {brushSize}px</span>
+                    <span className="ml-2 text-xs text-white">Size: {brushSize}px</span>
                     <input
                       type="range"
                       min={2}
@@ -1243,7 +1243,7 @@ export default function PhotoCanvas({
                     />
                   </div>
                 </div>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Contrast: {contrast}</span>
                   <input
                     type="range"
@@ -1257,7 +1257,7 @@ export default function PhotoCanvas({
                     className="mt-1 w-full"
                   />
                 </label>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Saturation: {saturation.toFixed(2)}</span>
                   <input
                     type="range"
@@ -1272,7 +1272,7 @@ export default function PhotoCanvas({
                     className="mt-1 w-full"
                   />
                 </label>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Hue: {hue}°</span>
                   <input
                     type="range"
@@ -1286,7 +1286,7 @@ export default function PhotoCanvas({
                     className="mt-1 w-full"
                   />
                 </label>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Rotation: {rotation}°</span>
                   <input
                     type="range"
@@ -1301,7 +1301,7 @@ export default function PhotoCanvas({
                   />
                 </label>
                 <div>
-                <div className="mb-1.5 text-xs font-medium text-neutral-700">Flip &amp; Mirror</div>
+                <div className="mb-1.5 text-xs font-semibold text-white">Flip &amp; Mirror</div>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -1309,7 +1309,7 @@ export default function PhotoCanvas({
                       if (img && !isEditing) setIsEditing(true);
                       setFlipX((v) => !v);
                     }}
-                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-stone-100 hover:bg-white/15"
+                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
                   >
                     Flip X
                   </button>
@@ -1319,7 +1319,7 @@ export default function PhotoCanvas({
                       if (img && !isEditing) setIsEditing(true);
                       setFlipY((v) => !v);
                     }}
-                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-stone-100 hover:bg-white/15"
+                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
                   >
                     Flip Y
                   </button>
@@ -1330,7 +1330,7 @@ export default function PhotoCanvas({
               )}
             {activeTab === "filters" && (
               <div className="space-y-2">
-              <div className="text-xs font-medium text-neutral-700">Filter Presets</div>
+              <div className="text-xs font-medium text-white">Filter Presets</div>
               <div className="flex flex-wrap gap-2">
                 {FILTER_PRESETS.map((preset) => (
                   <button
@@ -1355,7 +1355,7 @@ export default function PhotoCanvas({
 
             {activeTab === "text" && (
               <div className="space-y-3">
-                <label className="block text-xs font-medium text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                 <span>Caption Text</span>
                 <input
                   type="text"
@@ -1368,7 +1368,7 @@ export default function PhotoCanvas({
                   className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-xs"
                 />
                 </label>
-              <label className="block text-xs font-medium text-neutral-700">
+              <label className="block text-xs font-medium text-white">
                 <span>Font Style</span>
                 <select
                   value={captionFontId}
@@ -1383,7 +1383,7 @@ export default function PhotoCanvas({
                 </select>
                 </label>
               <div className="flex items-center gap-2">
-                  <span className="text-xs text-neutral-600">Color</span>
+                  <span className="text-xs text-white">Color</span>
                   <input
                     type="color"
                     value={captionColor}
@@ -1391,7 +1391,7 @@ export default function PhotoCanvas({
                     className="h-7 w-10 cursor-pointer rounded border border-neutral-200"
                   />
                 </div>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Size delta: {captionSizeDelta}px</span>
                   <input
                     type="range"
@@ -1408,7 +1408,7 @@ export default function PhotoCanvas({
             {activeTab === "stickers" && (
               <div className="space-y-3">
                 <div>
-                <div className="mb-1.5 text-xs font-medium text-neutral-700">Tag Label</div>
+                <div className="mb-1.5 text-xs font-semibold text-white">Tag Label</div>
                 <div className="flex flex-wrap gap-1.5">
                   {BADGE_TAGS.map((tag) => (
                     <button
@@ -1430,7 +1430,7 @@ export default function PhotoCanvas({
                 </div>
               </div>
               <div>
-                <div className="mb-1.5 text-xs font-medium text-neutral-700">Tag Color</div>
+                <div className="mb-1.5 text-xs font-semibold text-white">Tag Color</div>
                 <div className="flex items-center gap-2">
                   {BADGE_COLORS.map((c) => (
                     <button
@@ -1445,7 +1445,7 @@ export default function PhotoCanvas({
                     />
                   ))}
                 </div>
-                <label className="block text-xs text-neutral-700">
+                <label className="block text-xs font-medium text-white">
                   <span>Tag scale: {badgeScaleDelta}</span>
                   <input
                     type="range"
@@ -1462,7 +1462,7 @@ export default function PhotoCanvas({
 
             {activeTab === "templates" && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-neutral-600">Studio Presets</p>
+                <p className="text-xs font-semibold text-white">Studio Presets</p>
                 {TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
@@ -1482,7 +1482,7 @@ export default function PhotoCanvas({
 
             {activeTab === "layers" && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-neutral-600">Canvas Layers</p>
+                <p className="text-xs font-semibold text-white">Canvas Layers</p>
                 {(
                   [
                     ["badge", "Sticker Badge"],
@@ -1520,7 +1520,7 @@ export default function PhotoCanvas({
 
             {activeTab === "more" && (
               <div className="space-y-2 text-xs">
-                <p className="font-semibold text-neutral-600">Quick Actions</p>
+                <p className="font-semibold text-white">Quick Actions</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -1560,7 +1560,7 @@ export default function PhotoCanvas({
         <div className="relative z-20 flex w-full justify-center px-1">
           <form
             onSubmit={handleAiEditSubmit}
-            className="flex w-full max-w-2xl items-center justify-between gap-2 rounded-full border border-white/10 bg-[#2c1515]/90 px-3.5 py-2 text-stone-100 shadow-xl backdrop-blur-md"
+            className="flex w-full max-w-2xl items-center justify-between gap-2 rounded-full border border-white/10 bg-[#2c1515]/90 px-3.5 py-2 text-white shadow-xl backdrop-blur-md"
           >
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <button
@@ -1579,7 +1579,7 @@ export default function PhotoCanvas({
                 placeholder={aiEditing ? "Applying AI edit..." : "Describe an edit"}
                 disabled={aiEditing}
                 aria-label="Describe an edit"
-                className="min-w-0 flex-1 bg-transparent text-sm text-stone-100 placeholder:text-stone-300/75 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/75 focus:outline-none"
               />
             </div>
             <select
@@ -1587,10 +1587,10 @@ export default function PhotoCanvas({
               onChange={(e) => setAiProvider(e.target.value as "gemini" | "huggingface")}
               disabled={aiEditing}
               aria-label="AI model provider"
-              className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-medium text-stone-100 focus:outline-none"
+              className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-medium text-white focus:outline-none"
             >
-              <option value="gemini" className="bg-[#231010] text-stone-100">Gemini</option>
-              <option value="huggingface" className="bg-[#231010] text-stone-100">Hugging Face</option>
+              <option value="gemini" className="bg-[#231010] text-white">Gemini</option>
+              <option value="huggingface" className="bg-[#231010] text-white">Hugging Face</option>
             </select>
             <button
               type="submit"
@@ -1620,7 +1620,7 @@ export default function PhotoCanvas({
         </div>
 
         {/* Primary Tool & Utility Buttons */}
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#261111]/85 px-3 py-2 text-stone-100 backdrop-blur-md lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-[#261111]/85 px-3 py-2 text-white backdrop-blur-md lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
         <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap">
             {(
               [
@@ -1654,7 +1654,7 @@ export default function PhotoCanvas({
                 className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium border ${
                   activeDockTool === id
                     ? "border-white/25 bg-[#472121] text-white"
-                    : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                    : "border-white/10 bg-white/10 text-white hover:bg-white/15"
                 }`}
               >
                 {label}
@@ -1671,7 +1671,7 @@ export default function PhotoCanvas({
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "templates"
                   ? "border-white/25 bg-[#472121] text-white"
-                  : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                  : "border-white/10 bg-white/10 text-white hover:bg-white/15"
               }`}
             >
               Templates
@@ -1685,7 +1685,7 @@ export default function PhotoCanvas({
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "layers"
                   ? "border-white/25 bg-[#472121] text-white"
-                  : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                  : "border-white/10 bg-white/10 text-white hover:bg-white/15"
               }`}
             >
               Layers
@@ -1699,7 +1699,7 @@ export default function PhotoCanvas({
               className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
                 activeTab === "more"
                   ? "border-white/25 bg-[#472121] text-white"
-                  : "border-white/10 bg-white/10 text-stone-100 hover:bg-white/15"
+                  : "border-white/10 bg-white/10 text-white hover:bg-white/15"
               }`}
             >
               More
@@ -1734,7 +1734,7 @@ export default function PhotoCanvas({
           </div>
         </div>
 
-        {message && <p className="px-1 text-xs text-stone-300">{message}</p>}
+        {message && <p className="px-1 text-xs text-white">{message}</p>}
       </div>
   );
 }
