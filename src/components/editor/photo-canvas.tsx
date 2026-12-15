@@ -824,7 +824,7 @@ export default function PhotoCanvas({
                 type="button"
                 onClick={saveToProject}
                 disabled={!img || saving}
-                className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 disabled:opacity-40 sm:inline-flex"
+                className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15 disabled:opacity-40"
               >
                 {saving ? "Saving..." : "Save to project"}
               </button>
