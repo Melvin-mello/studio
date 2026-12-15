@@ -261,7 +261,7 @@ export default function BackgroundRemoverShell() {
             error?: string;
           } | null;
           throw new Error(
-            errJson?.error ?? `Worker request failed (${res.status})`
+            errJson?.error ?? `Background removal failed (${res.status})`
           );
         }
 
@@ -646,10 +646,10 @@ export default function BackgroundRemoverShell() {
         <div className="flex items-center justify-between pl-10 text-[11px] text-neutral-400">
           <span>
             {processing
-              ? "Processing on Cloudflare Worker..."
+              ? "Removing background..."
               : statusMessage ??
                 (cutoutReady
-                  ? "Cloudflare Worker cutout ready."
+                  ? "Cutout ready."
                   : "Waiting for image...")}
           </span>
         </div>
