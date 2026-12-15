@@ -66,8 +66,16 @@ export default function ProjectCanvas({
       if (photoPath) {
         try {
           photoUrl = await getProjectPhotoUrl(photoPath);
-        } catch {
-          photoUrl = null;
+        } catch (e) {
+          if (!cancelled) {
+            setState({
+              status: "error",
+              message: `Could not open the saved photo: ${
+                e instanceof Error ? e.message : "unknown error"
+              }`,
+            });
+          }
+          return;
         }
       }
 
