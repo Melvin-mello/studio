@@ -16,7 +16,13 @@ async function createProject(formData: FormData) {
     redirect("/login");
   }
 
-  await supabase.from("projects").insert({ user_id: user.id, name });
+  const { error } = await supabase
+    .from("projects")
+    .insert({ user_id: user.id, name });
+  if (error) {
+    console.error("Create project failed:", error);
+    redirect(`/projects?error=${encodeURIComponent(error.message)}`);
+  }
   revalidatePath("/projects");
 }
 
@@ -70,7 +76,25 @@ async function ProjectList() {
   );
 }
 
-export default function ProjectsPage() {
+async function ErrorNotice({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  if (!error) return null;
+  return (
+    <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+      Could not create project: {error}
+    </p>
+  );
+}
+
+export default function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   return (
     <div className="min-h-dvh bg-neutral-50/70 text-neutral-900">
       <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
@@ -113,6 +137,10 @@ export default function ProjectsPage() {
               Create project
             </button>
           </form>
+
+          <Suspense fallback={null}>
+            <ErrorNotice searchParams={searchParams} />
+          </Suspense>
 
           <Suspense
             fallback={
