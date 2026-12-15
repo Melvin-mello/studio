@@ -1,21 +1,16 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import ProjectCanvas from "@/components/editor/project-canvas";
 
-const PhotoCanvas = dynamic(
-  () => import("@/components/editor/photo-canvas"),
-  { ssr: false }
-);
 
-const DEFAULT_PROJECT_ID = "7089c29c-f27e-4a14-936c-b5f9898b1e19";
 
 function EditorWorkspace() {
   const searchParams = useSearchParams();
-  const projectId = searchParams.get("projectId") || DEFAULT_PROJECT_ID;
+  const projectId = searchParams.get("projectId") || undefined;
   const [userId, setUserId] = useState<string | undefined>(undefined);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -143,7 +138,7 @@ function EditorWorkspace() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <PhotoCanvas userId={userId} projectId={projectId} embedded />
+        <ProjectCanvas userId={userId} projectId={projectId} />
       </div>
     </main>
   );

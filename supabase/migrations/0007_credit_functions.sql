@@ -10,6 +10,10 @@ as $$
 declare
   remaining integer;
 begin
+  if p_amount is null or p_amount <= 0 then
+    raise exception 'p_amount must be a positive integer';
+  end if;
+
   update public.profiles
      set credits = credits - p_amount
    where id = p_user_id

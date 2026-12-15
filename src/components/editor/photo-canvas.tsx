@@ -628,13 +628,23 @@ export default function PhotoCanvas({
 
   async function saveToProject() {
     const stage = stageRef.current;
-    if (!stage || !file || !userId || !projectId) return;
+    if (!stage || !file) return;
+    if (!userId) {
+      setMessage("Sign in to save.");
+      return;
+    }
+    if (!projectId) {
+      setMessage("Open a project from the Projects page to save.");
+      return;
+    }
     setSaving(true);
     setMessage(null);
     try {
-      const blob = await stage.toBlob({ pixelRatio: 1, mimeType: "image/png" });
-      const edited = new File([blob], "edit.png", { type: "image/png" });
-      const photoPath = await uploadProjectPhoto(userId, projectId, edited);
+      let photoPath = `${userId}/${projectId}/original.png`;
+      if (url && (url.startsWith("data:") || url.startsWith("blob:"))) {
+        const source = await (await fetch(url)).blob();
+        photoPath = await uploadProjectPhoto(userId, projectId, source);
+      }
       const settings: EditorSettings = {
         ratioId,
         borderColor,

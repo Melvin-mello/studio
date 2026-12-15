@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation";
 
 const PENDING_PHOTO_KEY = "instasize_pending_photo_data_url";
 const PENDING_PHOTO_NAME_KEY = "instasize_pending_photo_name";
+const EDITOR_PHOTO_KEY = "studio:pending-photo-url";
+const EDITOR_PHOTO_NAME_KEY = "studio:pending-photo-name";
 
 type InspectorTab = "background" | "shadow" | "scenes" | "size";
 
@@ -398,9 +400,9 @@ export default function BackgroundRemoverShell() {
         activeSize.ratio
       );
       try {
-        sessionStorage.setItem(PENDING_PHOTO_KEY, exported);
+        sessionStorage.setItem(EDITOR_PHOTO_KEY, exported);
         sessionStorage.setItem(
-          PENDING_PHOTO_NAME_KEY,
+          EDITOR_PHOTO_NAME_KEY,
           `${fileName.replace(/\.[^.]+$/, "") || "cutout"}-bg-removed.png`
         );
       } catch {

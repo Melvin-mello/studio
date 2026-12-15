@@ -62,16 +62,20 @@ export async function saveEditorSettings(
   photoPath: string
 ): Promise<void> {
   const supabase = createClient();
-
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("projects")
     .update({
       settings: { ...settings, photoPath },
       updated_at: new Date().toISOString(),
     })
-    .eq("id", projectId);
+    .eq("id", projectId)
+    .select("id");
 
   if (error) {
     throw new Error(error.message);
+  }
+
+  if (!data || data.length === 0) {
+    throw new Error("Project not found. Open a project from the Projects page first.");
   }
 }
