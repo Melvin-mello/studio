@@ -814,10 +814,10 @@ export default function PhotoCanvas({
   }, []);
 
   return (
-    <div style={!embedded ? { backgroundColor: "#1c0d0d", backgroundImage: "radial-gradient(circle at top, #341717, #1c0d0d 58%, #120808)" } : undefined} className={embedded ? "flex h-full min-h-0 w-full flex-col overflow-hidden text-white" : "flex h-dvh min-h-0 w-full flex-col overflow-hidden px-2 py-2 text-white sm:px-4 sm:py-3"}>
+    <div style={!embedded ? { backgroundColor: "#1c0d0d", backgroundImage: "radial-gradient(circle at top, #341717, #1c0d0d 58%, #120808)" } : undefined} className={embedded ? "flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#1c0d0d] text-white" : "flex h-dvh min-h-0 w-full flex-col overflow-hidden px-2 py-2 text-white sm:px-4 sm:py-3"}>
       {!embedded && <StudioSidebar />}
 
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-4">
+      <div className="flex w-full min-w-0 shrink-0 flex-col gap-4 pb-4">
         <div className="flex shrink-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto rounded-2xl border border-white/10 bg-[#261111]/85 px-3 py-2 text-white backdrop-blur-md sm:flex-wrap sm:overflow-visible sm:px-4 sm:py-3">
           <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
             <h2 className="text-sm font-semibold text-white sm:text-base">{projectTitle || "Photo Studio"}</h2>
@@ -881,7 +881,7 @@ export default function PhotoCanvas({
 
 
         
-        <div className="flex shrink-0 flex-nowrap items-center gap-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white px-3 py-2 lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
+        <div className="flex shrink-0 flex-nowrap items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-[#261111]/85 px-3 py-2 lg:flex-wrap lg:justify-between lg:overflow-visible lg:px-4 lg:py-2.5">
           <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap">
             {(
               [
