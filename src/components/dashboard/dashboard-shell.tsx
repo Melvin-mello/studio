@@ -263,13 +263,7 @@ export default function DashboardShell({
                 <span>Explore</span>
               </Link>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setStatusNotice(
-                    "Assistant is ready—open the Editor to apply captions, tags, and ratio framing."
-                  )
-                }
+              <Link href="/projects"
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
               >
                 <svg
@@ -282,10 +276,10 @@ export default function DashboardShell({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
                 </svg>
-                <span>Assistant</span>
-              </button>
+                <span>Projects</span>
+              </Link>
 
               <button
                 type="button"
