@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "r
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import MoreShowcaseCards from "./more-showcase-cards";
 
 const PhotoCanvas = dynamic(
   () => import("@/components/editor/photo-canvas"),
@@ -622,12 +623,13 @@ export default function DashboardShell({
             </div>
 
             {/* 4 Showcase Cards */}
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {/* Card 1: Mug with checkerboard + scissors */}
+              <div>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div
                   className="h-full w-full"
@@ -661,12 +663,16 @@ export default function DashboardShell({
                   </svg>
                 </span>
               </button>
+              <p className="mt-2 text-sm font-medium text-neutral-900">Remove background</p>
+              <p className="text-xs text-neutral-500">Clean cutout in seconds</p>
+              </div>
 
               {/* Card 2: Terracotta candle + shopping bag */}
+              <div>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-b from-amber-50/70 to-stone-100 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-b from-amber-50/70 to-stone-100 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <div className="flex h-28 w-24 flex-col items-center rounded-xl bg-gradient-to-b from-orange-400 to-orange-600 shadow-sm">
@@ -690,12 +696,16 @@ export default function DashboardShell({
                   </svg>
                 </span>
               </button>
+              <p className="mt-2 text-sm font-medium text-neutral-900">Marketplace-ready</p>
+              <p className="text-xs text-neutral-500">Amazon, Etsy, eBay and more</p>
+              </div>
 
               {/* Card 3: 6-tile product grid + layers */}
+              <div>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 p-2 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 p-2 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-1.5">
                   <div className="rounded-lg bg-stone-200/90" />
@@ -722,12 +732,16 @@ export default function DashboardShell({
                   </svg>
                 </span>
               </button>
+              <p className="mt-2 text-sm font-medium text-neutral-900">Batch: whole catalog</p>
+              <p className="text-xs text-neutral-500">Edit your whole catalog at once</p>
+              </div>
 
               {/* Card 4: Warm wood perfume bottle + sparkles */}
+              <div>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-amber-900 via-amber-800 to-stone-900 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-amber-900 via-amber-800 to-stone-900 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <div className="flex flex-col items-center">
@@ -751,6 +765,10 @@ export default function DashboardShell({
                   </svg>
                 </span>
               </button>
+              <p className="mt-2 text-sm font-medium text-neutral-900">AI scenes</p>
+              <p className="text-xs text-neutral-500">Marble, wood, studio and beach</p>
+              </div>
+              <MoreShowcaseCards onPick={() => fileInputRef.current?.click()} />
             </div>
           </section>
             </>
