@@ -5,6 +5,7 @@ import { Stage, Layer, Image as KonvaImage, Rect, Text, Line } from "react-konva
 import Konva from "konva";
 import StudioSidebar from "@/components/dashboard/studio-sidebar";
 import { uploadProjectPhoto, saveEditorSettings, type EditorSettings } from "@/lib/storage/project-photos";
+import { makeAdjustFilter, hasAdjustments, type AdjustParams } from "@/components/editor/adjust-filter";
 
 const STAGE_BASE_W = 360;
 const STAGE_BASE_H = 320;
@@ -193,6 +194,12 @@ export default function PhotoCanvas({
   const [contrast, setContrast] = useState(0);
   const [saturation, setSaturation] = useState(0);
   const [hue, setHue] = useState(0);
+  const [brightness, setBrightness] = useState(0);
+  const [exposure, setExposure] = useState(0);
+  const [highlights, setHighlights] = useState(0);
+  const [shadows, setShadows] = useState(0);
+  const [temperature, setTemperature] = useState(0);
+  const [sharpness, setSharpness] = useState(0);
   const [selectedFilter, setSelectedFilter] = useState("none");
 
   const [brushColor, setBrushColor] = useState("#f59e0b");
@@ -356,6 +363,12 @@ export default function PhotoCanvas({
       setContrast(initialSettings.contrast ?? 0);
       setSaturation(initialSettings.saturation ?? 0);
       setHue(initialSettings.hue ?? 0);
+      setBrightness(initialSettings.brightness ?? 0);
+      setExposure(initialSettings.exposure ?? 0);
+      setHighlights(initialSettings.highlights ?? 0);
+      setShadows(initialSettings.shadows ?? 0);
+      setTemperature(initialSettings.temperature ?? 0);
+      setSharpness(initialSettings.sharpness ?? 0);
       setSelectedFilter(initialSettings.selectedFilter ?? "none");
       setCaption(initialSettings.caption ?? "");
       setCaptionColor(initialSettings.captionColor ?? "#18181b");
@@ -375,6 +388,12 @@ export default function PhotoCanvas({
         (initialSettings.contrast ?? 0) !== 0 ||
         (initialSettings.saturation ?? 0) !== 0 ||
         (initialSettings.hue ?? 0) !== 0 ||
+        (initialSettings.brightness ?? 0) !== 0 ||
+        (initialSettings.exposure ?? 0) !== 0 ||
+        (initialSettings.highlights ?? 0) !== 0 ||
+        (initialSettings.shadows ?? 0) !== 0 ||
+        (initialSettings.temperature ?? 0) !== 0 ||
+        (initialSettings.sharpness ?? 0) !== 0 ||
         Boolean(initialSettings.caption) ||
         Boolean(initialSettings.activeBadge);
 
@@ -436,6 +455,12 @@ export default function PhotoCanvas({
   const eContrast = isEditing ? contrast : 0;
   const eSaturation = isEditing ? saturation : 0;
   const eHue = isEditing ? hue : 0;
+  const eBrightness = isEditing ? brightness : 0;
+  const eExposure = isEditing ? exposure : 0;
+  const eHighlights = isEditing ? highlights : 0;
+  const eShadows = isEditing ? shadows : 0;
+  const eTemperature = isEditing ? temperature : 0;
+  const eSharpness = isEditing ? sharpness : 0;
   const eCaption = isEditing ? caption : "";
   const eCaptionSizeDelta = isEditing ? captionSizeDelta : 0;
   const eBadge = isEditing ? activeBadge : null;
@@ -446,32 +471,34 @@ export default function PhotoCanvas({
     if (!node || !img) return;
 
     node.clearCache();
-    const activeFilters: typeof Konva.Filters.Contrast[] = [];
-    if (eContrast !== 0) {
-      activeFilters.push(Konva.Filters.Contrast);
-    }
-    if (eSaturation !== 0 || eHue !== 0) {
-      activeFilters.push(Konva.Filters.HSL);
-    }
-
-    if (activeFilters.length === 0) {
+    const params: AdjustParams = {
+      brightness: eBrightness,
+      exposure: eExposure,
+      contrast: eContrast,
+      highlights: eHighlights,
+      shadows: eShadows,
+      temperature: eTemperature,
+      saturation: eSaturation,
+      hue: eHue,
+      sharpness: eSharpness,
+    };
+    if (!hasAdjustments(params)) {
       node.filters([]);
-      node.contrast(0);
-      node.saturation(0);
-      node.hue(0);
       node.getLayer()?.batchDraw();
       return;
     }
-
-    node.filters(activeFilters);
-    node.contrast(eContrast);
-    node.saturation(eSaturation);
-    node.hue(eHue);
+    node.filters([makeAdjustFilter(params)]);
     node.cache();
     node.getLayer()?.batchDraw();
-  }, [img, isEditing, eRatioId, eBorderSize, eCornerRadius, eRotation, eFlipX, eFlipY, eContrast, eSaturation, eHue]);
+  }, [img, isEditing, eRatioId, eBorderSize, eCornerRadius, eRotation, eFlipX, eFlipY, eContrast, eSaturation, eHue, eBrightness, eExposure, eHighlights, eShadows, eTemperature, eSharpness]);
 
   function resetState() {
+    setBrightness(0);
+    setExposure(0);
+    setHighlights(0);
+    setShadows(0);
+    setTemperature(0);
+    setSharpness(0);
     setRatioId("original");
     setBorderColor("#ffffff");
     setBorderSize(0);
@@ -524,6 +551,12 @@ export default function PhotoCanvas({
     setContrast(preset.contrast);
     setSaturation(preset.saturation);
     setHue(preset.hue);
+    setBrightness(0);
+    setExposure(0);
+    setHighlights(0);
+    setShadows(0);
+    setTemperature(0);
+    setSharpness(0);
   }
 
   function applyTemplate(tpl: StudioTemplate) {
@@ -656,6 +689,12 @@ export default function PhotoCanvas({
         contrast,
         saturation,
         hue,
+        brightness,
+        exposure,
+        highlights,
+        shadows,
+        temperature,
+        sharpness,
         selectedFilter,
         caption,
         captionColor,
@@ -1253,6 +1292,90 @@ export default function PhotoCanvas({
                     />
                   </div>
                 </div>
+                <label className="block text-xs font-medium text-white">
+                  <span>Brightness: {brightness}</span>
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    value={brightness}
+                    onChange={(e) => {
+                      if (img && !isEditing) setIsEditing(true);
+                      setBrightness(Number(e.target.value));
+                    }}
+                    className="mt-1 w-full"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-white">
+                  <span>Exposure: {exposure}</span>
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    value={exposure}
+                    onChange={(e) => {
+                      if (img && !isEditing) setIsEditing(true);
+                      setExposure(Number(e.target.value));
+                    }}
+                    className="mt-1 w-full"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-white">
+                  <span>Highlights: {highlights}</span>
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    value={highlights}
+                    onChange={(e) => {
+                      if (img && !isEditing) setIsEditing(true);
+                      setHighlights(Number(e.target.value));
+                    }}
+                    className="mt-1 w-full"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-white">
+                  <span>Shadows: {shadows}</span>
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    value={shadows}
+                    onChange={(e) => {
+                      if (img && !isEditing) setIsEditing(true);
+                      setShadows(Number(e.target.value));
+                    }}
+                    className="mt-1 w-full"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-white">
+                  <span>Temperature: {temperature}</span>
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    value={temperature}
+                    onChange={(e) => {
+                      if (img && !isEditing) setIsEditing(true);
+                      setTemperature(Number(e.target.value));
+                    }}
+                    className="mt-1 w-full"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-white">
+                  <span>Sharpness: {sharpness}</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={sharpness}
+                    onChange={(e) => {
+                      if (img && !isEditing) setIsEditing(true);
+                      setSharpness(Number(e.target.value));
+                    }}
+                    className="mt-1 w-full"
+                  />
+                </label>
                 <label className="block text-xs font-medium text-white">
                   <span>Contrast: {contrast}</span>
                   <input

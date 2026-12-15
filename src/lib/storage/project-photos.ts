@@ -13,6 +13,12 @@ export type EditorSettings = {
   contrast: number;
   saturation: number;
   hue: number;
+  brightness?: number;
+  exposure?: number;
+  highlights?: number;
+  shadows?: number;
+  temperature?: number;
+  sharpness?: number;
   selectedFilter: string;
   caption: string;
   captionColor: string;
