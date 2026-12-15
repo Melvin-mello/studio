@@ -651,12 +651,42 @@ export default function PhotoCanvas({
 
   function downloadPng() {
     const stage = stageRef.current;
-    if (!stage) return;
-    const dataUrl = stage.toDataURL({ x: CANVAS_BLEED, y: CANVAS_BLEED, width: stageWidth, height: stageHeight, pixelRatio: 2 });
-    const link = document.createElement("a");
-    link.href = dataUrl;
-    link.download = "studio-edit.png";
-    link.click();
+    if (!stage || !img) return;
+    const node = imageRef.current;
+    const MAX_SIDE = 4096;
+    const wanted = Math.max(1, img.width / Math.max(1, width));
+    const ratio = Math.max(1, Math.min(wanted, MAX_SIDE / Math.max(stageWidth, stageHeight)));
+    const oldScaleX = stage.scaleX();
+    const oldScaleY = stage.scaleY();
+    const hasFilter = Boolean(node && node.filters() && node.filters().length > 0);
+    try {
+      stage.scale({ x: 1, y: 1 });
+      if (node && hasFilter) {
+        node.clearCache();
+        node.cache({ pixelRatio: ratio });
+      }
+      const dataUrl = stage.toDataURL({
+        x: CANVAS_BLEED,
+        y: CANVAS_BLEED,
+        width: stageWidth,
+        height: stageHeight,
+        pixelRatio: ratio,
+      });
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = "studio-edit.png";
+      link.click();
+      setMessage("Downloaded " + Math.round(stageWidth * ratio) + "x" + Math.round(stageHeight * ratio) + "px.");
+    } catch (e) {
+      setMessage("Download failed: " + (e instanceof Error ? e.message : String(e)));
+    } finally {
+      stage.scale({ x: oldScaleX, y: oldScaleY });
+      if (node && hasFilter) {
+        node.clearCache();
+        node.cache();
+      }
+      stage.batchDraw();
+    }
   }
 
   async function saveToProject() {
