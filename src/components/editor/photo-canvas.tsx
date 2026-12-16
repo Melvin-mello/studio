@@ -1,4 +1,5 @@
 "use client";
+import { getPresetPrompt } from "./preset-prompts";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Stage, Layer, Image as KonvaImage, Rect, Text, Line } from "react-konva";
@@ -282,7 +283,11 @@ export default function PhotoCanvas({
 
   async function handleAiEditSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = aiPrompt.trim();
+    await runAiEdit(aiPrompt);
+  }
+
+  async function runAiEdit(promptText: string) {
+    const trimmed = promptText.trim();
     if (!trimmed || aiEditing) return;
 
     setAiEditing(true);
@@ -1603,6 +1608,19 @@ export default function PhotoCanvas({
           </aside>
         </div>
         
+        {presetMode && getPresetPrompt(presetMode) && (
+          <div className="relative z-20 flex w-full justify-center px-1 pb-2">
+            <button
+              type="button"
+              onClick={() => runAiEdit(getPresetPrompt(presetMode)?.prompt ?? "")}
+              disabled={aiEditing || url === null}
+              className="rounded-full border border-white/15 bg-white/15 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-white/25 disabled:opacity-50"
+            >
+              {aiEditing ? "Applying..." : `Apply ${getPresetPrompt(presetMode)?.label}`}
+            </button>
+          </div>
+        )}
+
         {/* AI Prompt Box directly above the bottom toolbar */}
         <div className="relative z-20 flex w-full justify-center px-1">
           <form
