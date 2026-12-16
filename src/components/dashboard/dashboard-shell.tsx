@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import HomeProjectSections from "./home-project-sections";
 import HomeBottomSections from "./home-bottom-sections";
+import AiChat from "./ai-chat";
 
 const PhotoCanvas = dynamic(
   () => import("@/components/editor/photo-canvas"),
@@ -60,7 +61,7 @@ export default function DashboardShell({
   const [profileOpen, setProfileOpen] = useState(false);
   const [language, setLanguage] = useState<"English" | "Swahili">("English");
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [activeView, setActiveView] = useState<"home" | "editor">("home");
+  const [activeView, setActiveView] = useState<"home" | "editor" | "chat">("home");
   const [editorPreset, setEditorPreset] = useState<string | undefined>(undefined);
 
   const shortHandle =
@@ -310,6 +311,30 @@ export default function DashboardShell({
                 <span>Editor</span>
               </button>
 
+              <button
+                type="button"
+                onClick={() => setActiveView("chat")}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
+                  activeView === "chat"
+                    ? "bg-neutral-100 font-medium text-neutral-950"
+                    : "text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900"
+                }`}
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>AI Chat</span>
+              </button>
+
             </nav>
           </div>
 
@@ -434,9 +459,13 @@ export default function DashboardShell({
         )}
 
         {/* Main Workspace Canvas */}
-        <main className={activeView === "editor" ? "flex h-dvh min-w-0 flex-1 flex-col overflow-hidden px-2 py-2 sm:px-4 sm:py-3" : "flex min-h-screen min-w-0 flex-1 flex-col px-2 py-6 sm:px-6"}>
+        <main className={activeView !== "home" ? "flex h-dvh min-w-0 flex-1 flex-col overflow-hidden px-2 py-2 sm:px-4 sm:py-3" : "flex min-h-screen min-w-0 flex-1 flex-col px-2 py-6 sm:px-6"}>
           {activeView === "editor" ? (
             <PhotoCanvas embedded presetMode={editorPreset} />
+          ) : activeView === "chat" ? (
+            <div className="min-h-0 flex-1">
+              <AiChat />
+            </div>
           ) : (
             <>
           <header className="text-center">
