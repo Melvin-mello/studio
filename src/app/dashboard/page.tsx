@@ -22,7 +22,7 @@ async function DashboardContent() {
         .single(),
       supabase
         .from("projects")
-        .select("id, name, updated_at")
+        .select("id, name, updated_at, settings")
         .eq("user_id", user.id)
         .order("updated_at", { ascending: false })
         .limit(6),
@@ -39,7 +39,7 @@ async function DashboardContent() {
       plan={profile?.plan ?? "free"}
       credits={profile?.credits ?? 20}
       projectCount={projectCount ?? 0}
-      recentProjects={recentProjects ?? []}
+      recentProjects={(recentProjects ?? []).map((p) => ({ id: p.id, name: p.name, updated_at: p.updated_at, photoPath: (p.settings as unknown as { photoPath?: string } | null)?.photoPath ?? null }))}
     />
   );
 }

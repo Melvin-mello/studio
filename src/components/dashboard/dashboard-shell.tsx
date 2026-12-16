@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import MoreShowcaseCards from "./more-showcase-cards";
 import HomeTopSections from "./home-top-sections";
 import HomeMiddleSections from "./home-middle-sections";
+import HomeProjectSections from "./home-project-sections";
 
 const PhotoCanvas = dynamic(
   () => import("@/components/editor/photo-canvas"),
@@ -17,6 +18,7 @@ export type DashboardProjectItem = {
   id: string;
   name: string;
   updated_at: string;
+  photoPath?: string | null;
 };
 
 type DashboardShellProps = {
@@ -775,6 +777,7 @@ export default function DashboardShell({
           </section>
           <HomeTopSections onPick={() => fileInputRef.current?.click()} />
           <HomeMiddleSections onPick={() => fileInputRef.current?.click()} />
+          <HomeProjectSections projects={recentProjects} />
             </>
           )}
         </main>
