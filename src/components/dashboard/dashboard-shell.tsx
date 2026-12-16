@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import MoreShowcaseCards from "./more-showcase-cards";
 import HomeTopSections from "./home-top-sections";
+import HomeMiddleSections from "./home-middle-sections";
 
 const PhotoCanvas = dynamic(
   () => import("@/components/editor/photo-canvas"),
@@ -773,6 +774,7 @@ export default function DashboardShell({
             </div>
           </section>
           <HomeTopSections onPick={() => fileInputRef.current?.click()} />
+          <HomeMiddleSections onPick={() => fileInputRef.current?.click()} />
             </>
           )}
         </main>
