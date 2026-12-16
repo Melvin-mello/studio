@@ -8,6 +8,7 @@ import MoreShowcaseCards from "./more-showcase-cards";
 import HomeTopSections from "./home-top-sections";
 import HomeMiddleSections from "./home-middle-sections";
 import HomeProjectSections from "./home-project-sections";
+import HomeBottomSections from "./home-bottom-sections";
 
 const PhotoCanvas = dynamic(
   () => import("@/components/editor/photo-canvas"),
@@ -778,6 +779,7 @@ export default function DashboardShell({
           <HomeTopSections onPick={() => fileInputRef.current?.click()} />
           <HomeMiddleSections onPick={() => fileInputRef.current?.click()} />
           <HomeProjectSections projects={recentProjects} />
+          <HomeBottomSections onPick={() => fileInputRef.current?.click()} />
             </>
           )}
         </main>
