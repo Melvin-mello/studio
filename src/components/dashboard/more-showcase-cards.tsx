@@ -38,29 +38,29 @@ function Bottle() {
   );
 }
 
-export default function MoreShowcaseCards({ onPick }: { onPick: () => void }) {
+export default function MoreShowcaseCards({ onPick }: { onPick: (id: string) => void }) {
   return (
     <>
-      <Card title="Product shadows" sub="Soft, hard or floating" onClick={onPick}>
+      <Card title="Product shadows" sub="Soft, hard or floating" onClick={() => onPick("product-shadows")}>
         <div className="flex h-full items-center justify-center bg-neutral-50">
           <Bottle />
           <Bottle />
           <Bottle />
         </div>
       </Card>
-      <Card title="Resize for marketplaces" sub="Listing sizes in one click" onClick={onPick}>
+      <Card title="Resize for marketplaces" sub="Listing sizes in one click" onClick={() => onPick("marketplace-ready")}>
         <div className="flex h-full items-center justify-center bg-neutral-50">
           <div className="flex h-28 w-36 items-center justify-center border border-dashed border-neutral-500">
             <div className="h-14 w-16 rounded-b-2xl rounded-t-md border border-stone-300 bg-stone-100" />
           </div>
         </div>
       </Card>
-      <Card title="Remove object" sub="Erase dust, tags and cables" onClick={onPick}>
+      <Card title="Remove object" sub="Erase dust, tags and cables" onClick={() => onPick("remove-object")}>
         <div className="flex h-full items-center justify-center bg-gradient-to-br from-stone-200 to-amber-50">
           <div className="h-20 w-20 rounded-b-2xl rounded-t-md border border-stone-300 bg-stone-100 shadow-sm" />
         </div>
       </Card>
-      <Card title="Upscale" sub="Sharpen a soft product photo" onClick={onPick}>
+      <Card title="Upscale" sub="Sharpen a soft product photo" onClick={() => onPick("upscale")}>
         <div className="flex h-full items-center justify-center bg-gradient-to-br from-orange-700 to-red-800">
           <div className="h-20 w-28 rounded-2xl bg-indigo-950 shadow-lg" />
         </div>

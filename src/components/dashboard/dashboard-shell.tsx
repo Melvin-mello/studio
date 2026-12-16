@@ -50,6 +50,8 @@ export default function DashboardShell({
 }: DashboardShellProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const presetInputRef = useRef<HTMLInputElement>(null);
+  const pendingPresetRef = useRef<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [greeting, setGreeting] = useState("Good morning");
@@ -62,6 +64,7 @@ export default function DashboardShell({
   const [language, setLanguage] = useState<"English" | "Swahili">("English");
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [activeView, setActiveView] = useState<"home" | "editor">("home");
+  const [editorPreset, setEditorPreset] = useState<string | undefined>(undefined);
 
   const shortHandle =
     email.length > 16 ? `${email.slice(0, 14)}...` : email || displayName;
@@ -108,14 +111,30 @@ export default function DashboardShell({
           // Ignore storage quota errors and still navigate to editor
         }
       }
-      const query = presetMode ? `?preset=${encodeURIComponent(presetMode)}` : "";
-      router.push(`/background-remover${query}`);
+      if (presetMode) {
+        setEditorPreset(presetMode);
+        setActiveView("editor");
+        return;
+      }
+      router.push("/background-remover");
     };
     reader.readAsDataURL(file);
   }
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     queueFileAndOpenEditor(e.target.files?.[0]);
+    e.target.value = "";
+  }
+
+  function pickPreset(id: string) {
+    pendingPresetRef.current = id;
+    presetInputRef.current?.click();
+  }
+
+  function handlePresetFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const id = pendingPresetRef.current;
+    pendingPresetRef.current = null;
+    queueFileAndOpenEditor(e.target.files?.[0], id ?? undefined);
     e.target.value = "";
   }
 
@@ -525,7 +544,7 @@ export default function DashboardShell({
         {/* Main Workspace Canvas */}
         <main className={activeView === "editor" ? "flex h-dvh min-w-0 flex-1 flex-col overflow-hidden px-2 py-2 sm:px-4 sm:py-3" : "flex min-h-screen min-w-0 flex-1 flex-col px-2 py-6 sm:px-6"}>
           {activeView === "editor" ? (
-            <PhotoCanvas embedded />
+            <PhotoCanvas embedded presetMode={editorPreset} />
           ) : (
             <>
           <header className="text-center">
@@ -676,7 +695,7 @@ export default function DashboardShell({
               <div>
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => pickPreset("marketplace-ready")}
                 className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-b from-amber-50/70 to-stone-100 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -745,7 +764,7 @@ export default function DashboardShell({
               <div>
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => pickPreset("ai-scenes")}
                 className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-amber-900 via-amber-800 to-stone-900 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -773,9 +792,10 @@ export default function DashboardShell({
               <p className="mt-2 text-sm font-medium text-neutral-900">AI scenes</p>
               <p className="text-xs text-neutral-500">Marble, wood, studio and beach</p>
               </div>
-              <MoreShowcaseCards onPick={() => fileInputRef.current?.click()} />
+              <MoreShowcaseCards onPick={pickPreset} />
             </div>
           </section>
+          <input ref={presetInputRef} type="file" accept="image/*" onChange={handlePresetFileChange} className="hidden" />
           <HomeTopSections onPick={() => fileInputRef.current?.click()} />
           <HomeMiddleSections onPick={() => fileInputRef.current?.click()} />
           <HomeProjectSections projects={recentProjects} onEdit={async (url, name) => { try { const r = await fetch(url); const b = await r.blob(); queueFileAndOpenEditor(new File([b], `${name}.png`, { type: b.type || "image/png" })); } catch { setUploadError("Could not open that photo."); } }} />
