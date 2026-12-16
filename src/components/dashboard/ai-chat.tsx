@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
-type Msg = { role: "user" | "assistant"; content: string; image?: string };
+type Msg = { role: "user" | "assistant"; content: string; image?: string; edit?: string };
 
 const STARTERS = [
   "Give me 4 style ideas for a perfume bottle photo",
@@ -13,7 +13,13 @@ const STARTERS = [
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-export default function AiChat() {
+export default function AiChat({
+  onApplyEdit,
+  applying = false,
+}: {
+  onApplyEdit?: (prompt: string) => void;
+  applying?: boolean;
+}) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [photo, setPhoto] = useState<{ dataUrl: string; name: string } | null>(null);
@@ -74,7 +80,10 @@ export default function AiChat() {
       if (!res.ok || !data.reply) {
         setError(data.error || "Something went wrong. Please try again.");
       } else {
-        setMessages([...next, { role: "assistant", content: data.reply }]);
+        const found = data.reply.match(/<edit>([\s\S]*?)<\/edit>/i);
+        const edit = found ? found[1].trim() : undefined;
+        const shown = data.reply.replace(/<edit>[\s\S]*?<\/edit>/gi, "").trim() || "Here is the edit I suggest.";
+        setMessages([...next, { role: "assistant", content: shown, edit }]);
       }
     } catch {
       setError("Network error. Please try again.");
@@ -130,6 +139,16 @@ export default function AiChat() {
                     <img src={m.image} alt="Attached" className="mb-2 max-h-48 rounded-lg" />
                   )}
                   <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                  {m.edit && onApplyEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onApplyEdit(m.edit as string)}
+                      disabled={applying}
+                      className="mt-2 rounded-full bg-neutral-900 px-3 py-1 text-xs font-semibold text-white disabled:bg-neutral-300"
+                    >
+                      {applying ? "Applying..." : "Apply to photo"}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

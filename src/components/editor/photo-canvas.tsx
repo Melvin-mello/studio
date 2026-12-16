@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Stage, Layer, Image as KonvaImage, Rect, Text, Line } from "react-konva";
 import Konva from "konva";
 import StudioSidebar from "@/components/dashboard/studio-sidebar";
+import EditorAssistant from "./editor-assistant";
 import { uploadProjectPhoto, saveEditorSettings, type EditorSettings } from "@/lib/storage/project-photos";
 import { makeAdjustFilter, hasAdjustments, type AdjustParams } from "@/components/editor/adjust-filter";
 
@@ -1800,6 +1801,7 @@ export default function PhotoCanvas({
         </div>
 
         {message && <p className="px-1 text-xs text-white">{message}</p>}
+      <EditorAssistant onApplyEdit={runAiEdit} applying={aiEditing} />
       </div>
   );
 }

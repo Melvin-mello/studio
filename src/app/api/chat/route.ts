@@ -26,7 +26,10 @@ const SYSTEM_PROMPT =
   "When it helps, suggest 2 to 4 visual style ideas and give search terms the user can look up on Pinterest or Instagram. " +
   "Never invent URLs and never claim to have seen specific posts or accounts. " +
   "If the user attaches a photo, describe what you see and say what you would change. " +
-  "Stay on photo editing, product presentation and selling online.";
+  "Stay on photo editing, product presentation and selling online. " +
+  "When the user asks to change the photo in the editor, end your reply with one block like <edit>short instruction</edit>. " +
+  "The instruction must be one clear sentence describing the change to make to the photo. " +
+  "Include at most one edit block, and only when a change is requested.";
 
 const hits = new Map<string, number[]>();
 function tooMany(userId: string) {
