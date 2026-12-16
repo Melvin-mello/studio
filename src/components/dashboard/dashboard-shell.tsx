@@ -4,9 +4,6 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "r
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import MoreShowcaseCards from "./more-showcase-cards";
-import HomeTopSections from "./home-top-sections";
-import HomeMiddleSections from "./home-middle-sections";
 import HomeProjectSections from "./home-project-sections";
 import HomeBottomSections from "./home-bottom-sections";
 
@@ -270,26 +267,6 @@ export default function DashboardShell({
                 <span>Home</span>
               </button>
 
-              <Link
-                href="/projects"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-                </svg>
-                <span>Explore</span>
-              </Link>
-
               <Link href="/projects"
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
               >
@@ -333,93 +310,6 @@ export default function DashboardShell({
                 <span>Editor</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                  <polyline points="2 17 12 22 22 17" />
-                  <polyline points="2 12 12 17 22 12" />
-                </svg>
-                <span>Batch</span>
-              </button>
-
-              <Link
-                href="/projects"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 9l1-5h16l1 5" />
-                  <path d="M5 9v11h14V9" />
-                  <path d="M9 20v-6h6v6" />
-                </svg>
-                <span>Shopify</span>
-              </Link>
-
-              <Link
-                href="/editor"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 3l1.9 4.1L18 9l-4.1 1.9L12 15l-1.9-4.1L6 9l4.1-1.9L12 3z" />
-                  <path d="M19 15l1 2.2L22.2 18 20 19l-1 2.2L18 19l-2.2-1 2.2-1L19 15z" />
-                </svg>
-                <span>Create</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setStatusNotice(
-                    "Product video exports use your active canvas framing in the Editor."
-                  )
-                }
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 transition hover:bg-neutral-100/70 hover:text-neutral-900"
-              >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="2" y="4" width="20" height="16" rx="2" />
-                  <path d="M10 9l5 3-5 3V9z" />
-                </svg>
-                <span>Product video</span>
-              </button>
             </nav>
           </div>
 
@@ -647,161 +537,10 @@ export default function DashboardShell({
                 </p>
               )}
             </div>
-
-            {/* 4 Showcase Cards */}
-            <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {/* Card 1: Mug with checkerboard + scissors */}
-              <div>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div
-                  className="h-full w-full"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(45deg, #f3f4f6 25%, transparent 25%), linear-gradient(-45deg, #f3f4f6 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f3f4f6 75%), linear-gradient(-45deg, transparent 75%, #f3f4f6 75%)",
-                    backgroundSize: "18px 18px",
-                    backgroundPosition: "0 0, 0 9px, 9px -9px, -9px 0",
-                  }}
-                />
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-24 w-24 rounded-b-2xl rounded-t-md border border-stone-300 bg-stone-100 shadow-sm" />
-                  <div className="h-12 w-6 rounded-r-full border-4 border-l-0 border-stone-200" />
-                </div>
-                <span className="absolute bottom-3 left-3 flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-800 shadow-xs transition group-hover:scale-105">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="6" cy="6" r="3" />
-                    <circle cx="6" cy="18" r="3" />
-                    <line x1="20" y1="4" x2="8.12" y2="15.88" />
-                    <line x1="14.47" y1="14.48" x2="20" y2="20" />
-                    <line x1="8.12" y1="8.12" x2="12" y2="12" />
-                  </svg>
-                </span>
-              </button>
-              <p className="mt-2 text-sm font-medium text-neutral-900">Remove background</p>
-              <p className="text-xs text-neutral-500">Clean cutout in seconds</p>
-              </div>
-
-              {/* Card 2: Terracotta candle + shopping bag */}
-              <div>
-              <button
-                type="button"
-                onClick={() => pickPreset("marketplace-ready")}
-                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-b from-amber-50/70 to-stone-100 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-28 w-24 flex-col items-center rounded-xl bg-gradient-to-b from-orange-400 to-orange-600 shadow-sm">
-                    <div className="mt-2 h-2 w-16 rounded-full bg-amber-100/80" />
-                  </div>
-                </div>
-                <span className="absolute bottom-3 left-3 flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-800 shadow-xs transition group-hover:scale-105">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <path d="M16 10a4 4 0 0 1-8 0" />
-                  </svg>
-                </span>
-              </button>
-              <p className="mt-2 text-sm font-medium text-neutral-900">Marketplace-ready</p>
-              <p className="text-xs text-neutral-500">Amazon, Etsy, eBay and more</p>
-              </div>
-
-              {/* Card 3: 6-tile product grid + layers */}
-              <div>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 p-2 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-1.5">
-                  <div className="rounded-lg bg-stone-200/90" />
-                  <div className="rounded-lg bg-neutral-200/90" />
-                  <div className="rounded-lg bg-orange-200/80" />
-                  <div className="rounded-lg bg-amber-100/90" />
-                  <div className="rounded-lg bg-zinc-200/90" />
-                  <div className="rounded-lg bg-emerald-100/80" />
-                </div>
-                <span className="absolute bottom-3 left-3 flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-800 shadow-xs transition group-hover:scale-105">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                    <polyline points="2 17 12 22 22 17" />
-                    <polyline points="2 12 12 17 22 12" />
-                  </svg>
-                </span>
-              </button>
-              <p className="mt-2 text-sm font-medium text-neutral-900">Batch: whole catalog</p>
-              <p className="text-xs text-neutral-500">Edit your whole catalog at once</p>
-              </div>
-
-              {/* Card 4: Warm wood perfume bottle + sparkles */}
-              <div>
-              <button
-                type="button"
-                onClick={() => pickPreset("ai-scenes")}
-                className="block w-full group relative h-44 overflow-hidden rounded-2xl border border-neutral-200/80 bg-gradient-to-br from-amber-900 via-amber-800 to-stone-900 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="flex flex-col items-center">
-                    <div className="h-4 w-7 rounded-t-sm bg-amber-100/90" />
-                    <div className="h-20 w-14 rounded-lg border border-amber-200/30 bg-amber-500/35 backdrop-blur-[1px]" />
-                  </div>
-                </div>
-                <span className="absolute bottom-3 left-3 flex h-7 w-7 items-center justify-center rounded-full bg-white text-neutral-800 shadow-xs transition group-hover:scale-105">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" />
-                    <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
-                  </svg>
-                </span>
-              </button>
-              <p className="mt-2 text-sm font-medium text-neutral-900">AI scenes</p>
-              <p className="text-xs text-neutral-500">Marble, wood, studio and beach</p>
-              </div>
-              <MoreShowcaseCards onPick={pickPreset} />
-            </div>
           </section>
           <input ref={presetInputRef} type="file" accept="image/*" onChange={handlePresetFileChange} className="hidden" />
-          <HomeTopSections onPick={() => fileInputRef.current?.click()} />
-          <HomeMiddleSections onPick={() => fileInputRef.current?.click()} />
           <HomeProjectSections projects={recentProjects} onEdit={async (url, name) => { try { const r = await fetch(url); const b = await r.blob(); queueFileAndOpenEditor(new File([b], `${name}.png`, { type: b.type || "image/png" })); } catch { setUploadError("Could not open that photo."); } }} />
-          <HomeBottomSections onPick={() => fileInputRef.current?.click()} />
+          <HomeBottomSections />
             </>
           )}
         </main>
