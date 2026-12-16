@@ -41,7 +41,7 @@ function Thumb({ url, className }: { url?: string; className: string }) {
   );
 }
 
-export default function HomeProjectSections({ projects }: { projects: Item[] }) {
+export default function HomeProjectSections({ projects, onEdit }: { projects: Item[]; onEdit?: (url: string, name: string) => void }) {
   const urls = useThumbs(projects);
   return (
     <div className="mt-10 space-y-10">
@@ -73,9 +73,9 @@ export default function HomeProjectSections({ projects }: { projects: Item[] }) 
         {projects.length > 0 && (
           <div className="mt-3 grid grid-cols-2 gap-4">
             {projects.map((p) => (
-              <Link key={p.id} href={`/projects/${p.id}`}>
+              <button key={p.id} type="button" onClick={() => { const u = urls[p.id]; if (u) onEdit?.(u, p.name); }} className="block w-full text-left">
                 <Thumb url={urls[p.id]} className="h-44 w-full" />
-              </Link>
+              </button>
             ))}
           </div>
         )}

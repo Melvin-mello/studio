@@ -778,7 +778,7 @@ export default function DashboardShell({
           </section>
           <HomeTopSections onPick={() => fileInputRef.current?.click()} />
           <HomeMiddleSections onPick={() => fileInputRef.current?.click()} />
-          <HomeProjectSections projects={recentProjects} />
+          <HomeProjectSections projects={recentProjects} onEdit={async (url, name) => { try { const r = await fetch(url); const b = await r.blob(); queueFileAndOpenEditor(new File([b], `${name}.png`, { type: b.type || "image/png" })); } catch { setUploadError("Could not open that photo."); } }} />
           <HomeBottomSections onPick={() => fileInputRef.current?.click()} />
             </>
           )}
