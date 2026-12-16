@@ -105,8 +105,10 @@ export default function DashboardShell({
     reader.onload = () => {
       if (typeof reader.result === "string") {
         try {
-          sessionStorage.setItem(PENDING_PHOTO_KEY, reader.result);
-          sessionStorage.setItem(PENDING_PHOTO_NAME_KEY, file.name);
+          const photoKey = presetMode ? "studio:pending-photo-url" : PENDING_PHOTO_KEY;
+          const nameKey = presetMode ? "studio:pending-photo-name" : PENDING_PHOTO_NAME_KEY;
+          sessionStorage.setItem(photoKey, reader.result);
+          sessionStorage.setItem(nameKey, file.name);
         } catch {
           // Ignore storage quota errors and still navigate to editor
         }
