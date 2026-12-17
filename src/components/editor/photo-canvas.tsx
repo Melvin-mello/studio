@@ -234,6 +234,7 @@ export default function PhotoCanvas({
   const [aiProvider, setAiProvider] = useState<"gemini" | "huggingface">("gemini");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [beforeEdit, setBeforeEdit] = useState<{ url: string; img: HTMLImageElement } | null>(null);
 
   async function getSourceImageForAi(): Promise<{ imageBase64: string; mimeType: string } | null> {
     if (url && url.startsWith("data:")) {
@@ -326,6 +327,7 @@ export default function PhotoCanvas({
         throw new Error(data?.error || "AI edit failed");
       }
 
+      if (url && img) setBeforeEdit({ url, img });
       const nextUrl: string = data.imageUrl;
       setUrl(nextUrl);
       setIsEditing(true);
@@ -1802,6 +1804,23 @@ export default function PhotoCanvas({
 
         {message && <p className="px-1 text-xs text-white">{message}</p>}
       <EditorAssistant onApplyEdit={runAiEdit} applying={aiEditing} />
+      {beforeEdit && (
+        <button
+          type="button"
+          onClick={() => {
+            setUrl(beforeEdit.url);
+            setImg(beforeEdit.img);
+            setBeforeEdit(null);
+            setMessage("Restored the photo from before the AI edit.");
+          }}
+          className="fixed bottom-24 left-4 z-40 overflow-hidden rounded-xl border-2 border-white bg-black shadow-lg"
+          aria-label="Restore the photo from before the AI edit"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={beforeEdit.url} alt="Before edit" className="h-20 w-20 object-cover" />
+          <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-[10px] font-medium text-white">Before</span>
+        </button>
+      )}
       </div>
   );
 }
