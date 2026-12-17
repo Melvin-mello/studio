@@ -854,11 +854,23 @@ export default function PhotoCanvas({
   }
   type EditSnap = ReturnType<typeof takeSnapshot>;
   const settledRef = useRef<{ snap: EditSnap; thumb: string | null } | null>(null);
-  const [beforeSnap, setBeforeSnap] = useState<{ snap: EditSnap; thumb: string | null } | null>(null);
+  const [beforeList, setBeforeList] = useState<{ id: number; snap: EditSnap; thumb: string | null }[]>([]);
+  const beforeIdRef = useRef(0);
+  const stripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stripRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [beforeList.length]);
 
   useEffect(() => {
     if (!img) return;
-    if (settledRef.current) setBeforeSnap(settledRef.current);
+    if (settledRef.current) {
+      const item = settledRef.current;
+      settledRef.current = null;
+      beforeIdRef.current += 1;
+      const id = beforeIdRef.current;
+      setBeforeList((list) => [...list, { id, snap: item.snap, thumb: item.thumb }].slice(-20));
+    }
     const timer = window.setTimeout(() => {
       let thumb: string | null = null;
       try {
@@ -886,8 +898,7 @@ export default function PhotoCanvas({
     setCaptionX(v.captionX); setCaptionY(v.captionY); setActiveBadge(v.activeBadge);
     setBadgeBg(v.badgeBg); setBadgeScaleDelta(v.badgeScaleDelta); setBadgeX(v.badgeX);
     setBadgeY(v.badgeY); setVisibleLayers(v.visibleLayers);
-    setBeforeSnap(null);
-    setMessage("Restored the photo from before the last edit.");
+    setMessage("Restored an earlier version of the photo.");
   }
   useEffect(() => {
     const syncViewport = () => setIsMobileView(window.innerWidth < 1024);
@@ -1849,17 +1860,25 @@ export default function PhotoCanvas({
 
         {message && <p className="px-1 text-xs text-white">{message}</p>}
       <EditorAssistant onApplyEdit={runAiEdit} applying={aiEditing} />
-      {beforeSnap && (
-        <button
-          type="button"
-          onClick={() => restoreSnap(beforeSnap.snap)}
-          className="fixed bottom-24 left-4 z-40 overflow-hidden rounded-xl border-2 border-white bg-black shadow-lg"
-          aria-label="Restore the photo from before the last edit"
+      {beforeList.length > 0 && (
+        <div
+          ref={stripRef}
+          className="pointer-events-none fixed bottom-24 left-4 right-20 z-40 flex gap-2 overflow-x-auto"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={beforeSnap.thumb ?? beforeSnap.snap.url ?? ""} alt="Before edit" className="h-20 w-20 object-cover" />
-          <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-[10px] font-medium text-white">Before</span>
-        </button>
+          {beforeList.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => restoreSnap(b.snap)}
+              className="pointer-events-auto relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 border-white bg-black shadow-lg"
+              aria-label={"Restore version " + b.id}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b.thumb ?? b.snap.url ?? ""} alt={"Version " + b.id} className="h-full w-full object-cover" />
+              <span className="absolute left-0 top-0 rounded-br-lg bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">{b.id}</span>
+            </button>
+          ))}
+        </div>
       )}
       </div>
   );
