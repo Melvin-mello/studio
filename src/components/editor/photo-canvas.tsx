@@ -234,7 +234,6 @@ export default function PhotoCanvas({
   const [aiProvider, setAiProvider] = useState<"gemini" | "huggingface">("gemini");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [beforeEdit, setBeforeEdit] = useState<{ url: string; img: HTMLImageElement } | null>(null);
 
   async function getSourceImageForAi(): Promise<{ imageBase64: string; mimeType: string } | null> {
     if (url && url.startsWith("data:")) {
@@ -327,7 +326,6 @@ export default function PhotoCanvas({
         throw new Error(data?.error || "AI edit failed");
       }
 
-      if (url && img) setBeforeEdit({ url, img });
       const nextUrl: string = data.imageUrl;
       setUrl(nextUrl);
       setIsEditing(true);
@@ -844,6 +842,53 @@ export default function PhotoCanvas({
 
   const [isMobileView, setIsMobileView] = useState<boolean>(false);
   const [mobilePanelOpen, setMobilePanelOpen] = useState<boolean>(false);
+
+  function takeSnapshot() {
+    return {
+      url, img, photoOffsetX, photoOffsetY, ratioId, borderColor, borderSize, cornerRadius,
+      rotation, flipX, flipY, contrast, saturation, hue, brightness, exposure, highlights,
+      shadows, temperature, sharpness, selectedFilter, strokes, caption, captionColor,
+      captionFontId, captionSizeDelta, captionX, captionY, activeBadge, badgeBg,
+      badgeScaleDelta, badgeX, badgeY, visibleLayers,
+    };
+  }
+  type EditSnap = ReturnType<typeof takeSnapshot>;
+  const settledRef = useRef<{ snap: EditSnap; thumb: string | null } | null>(null);
+  const [beforeSnap, setBeforeSnap] = useState<{ snap: EditSnap; thumb: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!img) return;
+    if (settledRef.current) setBeforeSnap(settledRef.current);
+    const timer = window.setTimeout(() => {
+      let thumb: string | null = null;
+      try {
+        thumb = stageRef.current ? stageRef.current.toDataURL({ pixelRatio: 0.25 }) : null;
+      } catch {
+        thumb = null;
+      }
+      settledRef.current = { snap: takeSnapshot(), thumb };
+    }, 600);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [img, photoOffsetX, photoOffsetY, ratioId, borderColor, borderSize, cornerRadius, rotation, flipX, flipY, contrast, saturation, hue, brightness, exposure, highlights, shadows, temperature, sharpness, selectedFilter, strokes, caption, captionColor, captionFontId, captionSizeDelta, captionX, captionY, activeBadge, badgeBg, badgeScaleDelta, badgeX, badgeY, visibleLayers]);
+
+  function restoreSnap(v: EditSnap) {
+    settledRef.current = null;
+    setUrl(v.url); setImg(v.img);
+    setPhotoOffsetX(v.photoOffsetX); setPhotoOffsetY(v.photoOffsetY);
+    setRatioId(v.ratioId); setBorderColor(v.borderColor); setBorderSize(v.borderSize);
+    setCornerRadius(v.cornerRadius); setRotation(v.rotation); setFlipX(v.flipX); setFlipY(v.flipY);
+    setContrast(v.contrast); setSaturation(v.saturation); setHue(v.hue); setBrightness(v.brightness);
+    setExposure(v.exposure); setHighlights(v.highlights); setShadows(v.shadows);
+    setTemperature(v.temperature); setSharpness(v.sharpness); setSelectedFilter(v.selectedFilter);
+    setStrokes(v.strokes); setCaption(v.caption); setCaptionColor(v.captionColor);
+    setCaptionFontId(v.captionFontId); setCaptionSizeDelta(v.captionSizeDelta);
+    setCaptionX(v.captionX); setCaptionY(v.captionY); setActiveBadge(v.activeBadge);
+    setBadgeBg(v.badgeBg); setBadgeScaleDelta(v.badgeScaleDelta); setBadgeX(v.badgeX);
+    setBadgeY(v.badgeY); setVisibleLayers(v.visibleLayers);
+    setBeforeSnap(null);
+    setMessage("Restored the photo from before the last edit.");
+  }
   useEffect(() => {
     const syncViewport = () => setIsMobileView(window.innerWidth < 1024);
     syncViewport();
@@ -1804,20 +1849,15 @@ export default function PhotoCanvas({
 
         {message && <p className="px-1 text-xs text-white">{message}</p>}
       <EditorAssistant onApplyEdit={runAiEdit} applying={aiEditing} />
-      {beforeEdit && (
+      {beforeSnap && (
         <button
           type="button"
-          onClick={() => {
-            setUrl(beforeEdit.url);
-            setImg(beforeEdit.img);
-            setBeforeEdit(null);
-            setMessage("Restored the photo from before the AI edit.");
-          }}
+          onClick={() => restoreSnap(beforeSnap.snap)}
           className="fixed bottom-24 left-4 z-40 overflow-hidden rounded-xl border-2 border-white bg-black shadow-lg"
-          aria-label="Restore the photo from before the AI edit"
+          aria-label="Restore the photo from before the last edit"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={beforeEdit.url} alt="Before edit" className="h-20 w-20 object-cover" />
+          <img src={beforeSnap.thumb ?? beforeSnap.snap.url ?? ""} alt="Before edit" className="h-20 w-20 object-cover" />
           <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-[10px] font-medium text-white">Before</span>
         </button>
       )}
